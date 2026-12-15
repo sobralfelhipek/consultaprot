@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Consulta de Veículos</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <style>
     /* ======= MARCA D'ÁGUA EM PADRÃO ======= */
     .watermark-pattern {
@@ -180,12 +181,33 @@
       background-color: rgba(255, 255, 255, 0.03);
     }
 
+    .acoes-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
     .share-icon-btn {
       background: transparent;
       border: none;
       font-size: 20px;
       cursor: pointer;
       padding: 6px 8px;
+    }
+
+    .btn-pdf-desk {
+      background: #ffffff;
+      color: #990000;
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 7px 10px;
+      border-radius: 7px;
+      white-space: nowrap;
+    }
+
+    .btn-pdf-desk:hover {
+      background: #fff3cd;
     }
 
     .toggle-franquia-btn {
@@ -229,9 +251,10 @@
     .card .card-title { font-weight: 700; color: #ffd700; margin-bottom: 8px; font-size: 1.1rem; }
     .card p { margin: 6px 0; }
 
-    .card .btn-row { display:flex; gap:8px; margin-top:12px; align-items:center; }
+    .card .btn-row { display:flex; gap:8px; margin-top:12px; align-items:center; flex-wrap: wrap; }
     .card .btn-row button { padding:8px 12px; border-radius:8px; font-weight:600; }
     .card .btn-whatsapp { background:#25D366; color:#fff; border:none; flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .card .btn-pdf-mobile { background:#ffffff; color:#990000; border:none; display: flex; align-items: center; justify-content: center; gap: 6px; }
     .card .btn-toggle { background:transparent; border:1px solid rgba(255,255,255,0.2); color:#ffd700; }
 
     .nenhum-resultado { text-align:center; color:#ffdd55; margin-top:20px; font-style:italic; }
@@ -248,6 +271,174 @@
       margin-top: 30px;
     }
 
+    /* ======= TEMPLATE DE COTAÇÃO PARA PDF (ALTO PADRÃO) ======= */
+    #pdf-container {
+      display: none;
+    }
+
+    #cotacao-pdf {
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: #1e293b;
+      background: #ffffff;
+      padding: 28px 32px;
+      max-width: 760px;
+      margin: 0 auto;
+      box-sizing: border-box;
+    }
+
+    .pdf-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid #b91c1c;
+      padding-bottom: 16px;
+      margin-bottom: 22px;
+    }
+
+    .pdf-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .pdf-brand img {
+      max-height: 54px;
+      width: auto;
+    }
+
+    .pdf-titulo {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: 0.3px;
+    }
+
+    .pdf-subtitulo {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    .pdf-meta {
+      text-align: right;
+      font-size: 12px;
+      color: #334155;
+      line-height: 1.5;
+    }
+
+    .pdf-secao-titulo {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #991b1b;
+      margin: 0 0 10px;
+      page-break-after: avoid;
+    }
+
+    .pdf-tabela {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 22px;
+      font-size: 13.5px;
+      color: #1e293b;
+      page-break-inside: avoid;
+    }
+
+    .pdf-tabela td {
+      background: #ffffff;
+      color: #1e293b;
+      text-align: left;
+      padding: 10px 12px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .pdf-tabela td.pdf-label {
+      background: #f8fafc;
+      font-weight: 600;
+      color: #475569;
+      width: 22%;
+    }
+
+    .pdf-cards-grid {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 22px;
+      page-break-inside: avoid;
+    }
+
+    .pdf-card-box {
+      flex: 1;
+      border: 1px solid #cbd5e1;
+      border-top: 4px solid #b91c1c;
+      border-radius: 8px;
+      padding: 14px;
+      background: #f8fafc;
+    }
+
+    .pdf-card-box.destaque {
+      background: #fef2f2;
+      border-color: #fecaca;
+      border-top-color: #dc2626;
+    }
+
+    .pdf-card-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #64748b;
+      font-weight: 700;
+    }
+
+    .pdf-card-valor {
+      font-size: 18px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-top: 6px;
+    }
+
+    .pdf-card-nota {
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 4px;
+    }
+
+    .pdf-lista {
+      margin: 0 0 22px;
+      padding: 14px 18px 14px 32px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: #1e293b;
+      page-break-inside: avoid;
+    }
+
+    .pdf-observacao {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-size: 12px;
+      color: #78350f;
+      margin-bottom: 20px;
+      page-break-inside: avoid;
+    }
+
+    .pdf-footer {
+      border-top: 1px solid #e2e8f0;
+      padding-top: 12px;
+      font-size: 11.5px;
+      color: #64748b;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      page-break-inside: avoid;
+    }
+
     /* MOBILE RESPONSIVE BEHAVIOR */
     @media (max-width: 820px) {
       table { display: none; }
@@ -261,7 +452,7 @@
 
 <body>
   <div class="watermark-pattern"></div>
-  
+
   <header>
     <img src="PR23.png" alt="Logomarca" />
   </header>
@@ -295,6 +486,74 @@
     <div id="resultado"></div>
   </main>
 
+  <!-- TEMPLATE OCULTO PARA GERAÇÃO DE PDF -->
+  <div id="pdf-container">
+    <div id="cotacao-pdf">
+      <div class="pdf-header">
+        <div class="pdf-brand">
+          <img src="PR23.png" alt="Logo" onerror="this.style.display='none'" />
+          <div>
+            <h2 class="pdf-titulo">PROPOSTA DE PROTEÇÃO VEICULAR</h2>
+            <p class="pdf-subtitulo">Cotação personalizada • Atendimento consultivo</p>
+          </div>
+        </div>
+        <div class="pdf-meta">
+          <div><strong>Emissão:</strong> <span id="pdf-datahora">-</span></div>
+          <div><strong>Validade:</strong> 3 dias úteis</div>
+        </div>
+      </div>
+
+      <p class="pdf-secao-titulo">Dados do Cliente e do Veículo</p>
+      <table class="pdf-tabela">
+        <tr>
+          <td class="pdf-label">Cliente</td>
+          <td id="pdf-cliente" colspan="3">-</td>
+        </tr>
+        <tr>
+          <td class="pdf-label">Veículo</td>
+          <td id="pdf-veiculo">-</td>
+          <td class="pdf-label">Fabricante</td>
+          <td id="pdf-marca">-</td>
+        </tr>
+        <tr>
+          <td class="pdf-label">Tipo</td>
+          <td id="pdf-tipo" colspan="3">-</td>
+        </tr>
+      </table>
+
+      <p class="pdf-secao-titulo">Condições Financeiras</p>
+      <div class="pdf-cards-grid" id="pdf-cards">
+        <div class="pdf-card-box" id="pdf-box-adesao">
+          <div class="pdf-card-label">Adesão</div>
+          <div class="pdf-card-valor" id="pdf-adesao">-</div>
+          <div class="pdf-card-nota">No ato da contratação</div>
+        </div>
+        <div class="pdf-card-box destaque">
+          <div class="pdf-card-label">Mensalidade</div>
+          <div class="pdf-card-valor" id="pdf-mensalidade">-</div>
+          <div class="pdf-card-nota" id="pdf-mensalidade-nota">Após 30 dias da contratação</div>
+        </div>
+        <div class="pdf-card-box" id="pdf-box-franquia">
+          <div class="pdf-card-label">Franquia</div>
+          <div class="pdf-card-valor" id="pdf-franquia">-</div>
+          <div class="pdf-card-nota">Participação em sinistro</div>
+        </div>
+      </div>
+
+      <p class="pdf-secao-titulo">Preferências e Coberturas Selecionadas</p>
+      <ul class="pdf-lista" id="pdf-preferencias"></ul>
+
+      <div class="pdf-observacao">
+        <strong>Observações importantes:</strong> Rastreamento incluso para veículos com tabela FIPE acima de R$ 30.000,00 mediante análise interna. Não atendemos veículos a diesel.
+      </div>
+
+      <div class="pdf-footer">
+        <span>Cotação emitida para fins de apresentação comercial.</span>
+        <span>Sujeita à análise e confirmação no ato da adesão.</span>
+      </div>
+    </div>
+  </div>
+
   <footer>
     © Desenvolvido por <strong>Felhipe Sobral</strong><br>
     2025 - Todos os direitos reservados ©
@@ -315,6 +574,104 @@
       const n = converterNumero(valor);
       if (isNaN(n)) return valor;
       return n.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function obterDataHoraFormatada() {
+      const agora = new Date();
+      const dia = String(agora.getDate()).padStart(2, "0");
+      const mes = String(agora.getMonth() + 1).padStart(2, "0");
+      const ano = agora.getFullYear();
+      const hora = String(agora.getHours()).padStart(2, "0");
+      const min = String(agora.getMinutes()).padStart(2, "0");
+      return `${dia}/${mes}/${ano} - ${hora}:${min}`;
+    }
+
+    // Sincroniza nome do cliente entre desktop e mobile
+    function sincronizarCliente(index, origem) {
+      const inputDesk = document.getElementById(`cliente-desk-${index}`);
+      const inputCard = document.getElementById(`cliente-card-${index}`);
+
+      if (origem === "desk" && inputDesk && inputCard) {
+        inputCard.value = inputDesk.value;
+      } else if (origem === "card" && inputCard && inputDesk) {
+        inputDesk.value = inputCard.value;
+      }
+    }
+
+    // Centraliza a leitura de cliente, adesão, checkboxes e valores calculados (usado no WhatsApp e no PDF)
+    function obterDadosCotacao(index, elemento = null) {
+      const item = listaVeiculos[index];
+      if (!item) return null;
+
+      const tipo = (item.tipo || "").toString().toLowerCase();
+      const icone = tipo === "carro" ? "🚗" : tipo === "moto" ? "🏍️" : "";
+
+      const inputDeskCli = document.getElementById(`cliente-desk-${index}`);
+      const inputCardCli = document.getElementById(`cliente-card-${index}`);
+      const nomeCliente = (
+        (inputDeskCli && inputDeskCli.value.trim()) ||
+        (inputCardCli && inputCardCli.value.trim()) ||
+        ""
+      );
+
+      let valorPersonalizado = "";
+      if (elemento) {
+        const card = elemento.closest(".card");
+        if (card) {
+          const inputValor = card.querySelector(".valor-input");
+          if (inputValor && inputValor.value.trim() !== "") {
+            valorPersonalizado = inputValor.value.trim();
+          }
+        }
+
+        const row = elemento.closest("tr");
+        if (row) {
+          const inputDesktop = row.querySelector(".valor-input-desktop");
+          if (inputDesktop && inputDesktop.value.trim() !== "") {
+            valorPersonalizado = inputDesktop.value.trim();
+          }
+        }
+      }
+
+      if (valorPersonalizado === "") {
+        const inputDesk = document.querySelectorAll(".valor-input-desktop")[index];
+        const inputCard = document.querySelectorAll(".valor-input")[index];
+        if (inputDesk && inputDesk.value.trim() !== "") {
+          valorPersonalizado = inputDesk.value.trim();
+        } else if (inputCard && inputCard.value.trim() !== "") {
+          valorPersonalizado = inputCard.value.trim();
+        }
+      }
+
+      const chkReserva = document.getElementById(`reserva-desk-${index}`) || document.getElementById(`reserva-card-${index}`);
+      const comReserva = chkReserva ? chkReserva.checked : false;
+
+      const chkFranquia = document.getElementById(`franq-env-desk-${index}`) || document.getElementById(`franq-env-card-${index}`);
+      const enviarFranquia = chkFranquia ? chkFranquia.checked : false;
+
+      const mensalidadeBase = converterNumero(item.mensalidade);
+      const mensalidadeFinal = comReserva ? mensalidadeBase + 20 : mensalidadeBase;
+      const temAdesao = valorPersonalizado !== "";
+      const adesaoFormatada = temAdesao ? `R$ ${formatarValor(valorPersonalizado)}` : "";
+      const franquiaFormatada = item.franquia ? `R$ ${formatarValor(item.franquia)}` : "";
+
+      const preferencias = [];
+      if (comReserva) preferencias.push("Carro Reserva incluso (+R$ 20,00 na mensalidade)");
+      if (enviarFranquia && franquiaFormatada) preferencias.push(`Franquia informada na proposta (${franquiaFormatada})`);
+
+      return {
+        item,
+        icone,
+        nomeCliente,
+        dataHora: obterDataHoraFormatada(),
+        temAdesao,
+        adesaoFormatada,
+        comReserva,
+        mensalidadeFormatada: `R$ ${formatarValor(mensalidadeFinal)}`,
+        enviarFranquia: Boolean(enviarFranquia && franquiaFormatada),
+        franquiaFormatada,
+        preferencias
+      };
     }
 
     // Atualiza valor da mensalidade quando marca/desmarca Carro Reserva (+ R$ 20,00)
@@ -391,69 +748,153 @@
     }
 
     function compartilharWhatsApp(index, botao = null) {
-      const item = listaVeiculos[index];
-      if (!item) return;
+      const dados = obterDadosCotacao(index, botao);
+      if (!dados) return;
 
-      const tipo = (item.tipo || "").toString().toLowerCase();
-      const icone = tipo === "carro" ? "🚗" : tipo === "moto" ? "🏍️" : "";
+      const {
+        item,
+        icone,
+        nomeCliente,
+        dataHora,
+        temAdesao,
+        adesaoFormatada,
+        comReserva,
+        mensalidadeFormatada,
+        enviarFranquia,
+        franquiaFormatada
+      } = dados;
 
-      let valorPersonalizado = "";
+      let msg = `${icone}\n${item.veiculo}`;
+      if (nomeCliente) {
+        msg += `\n*CLIENTE:* ${nomeCliente}`;
+      }
+      msg += `\n---------------------\n`;
 
-      if (botao) {
-        const card = botao.closest(".card");
-        if (card) {
-          const inputValor = card.querySelector(".valor-input");
-          if (inputValor && inputValor.value.trim() !== "") {
-            valorPersonalizado = inputValor.value.trim();
-          }
-        }
-
-        const row = botao.closest("tr");
-        if (row) {
-          const inputDesktop = row.querySelector(".valor-input-desktop");
-          if (inputDesktop && inputDesktop.value.trim() !== "") {
-            valorPersonalizado = inputDesktop.value.trim();
-          }
-        }
+      if (temAdesao) {
+        msg += `*ADESÃO*\n- no ato da contratação\n💵 ${adesaoFormatada}\n---------------------\n`;
       }
 
-      const chkReserva = document.getElementById(`reserva-desk-${index}`) || document.getElementById(`reserva-card-${index}`);
-      const comReserva = chkReserva ? chkReserva.checked : false;
-
-      const chkFranquia = document.getElementById(`franq-env-desk-${index}`) || document.getElementById(`franq-env-card-${index}`);
-      const enviarFranquia = chkFranquia ? chkFranquia.checked : false;
-
-      const mensalidadeBase = converterNumero(item.mensalidade);
-      const mensalidadeFinal = comReserva ? mensalidadeBase + 20 : mensalidadeBase;
-
-      const agora = new Date();
-      const dia = String(agora.getDate()).padStart(2, "0");
-      const mes = String(agora.getMonth() + 1).padStart(2, "0");
-      const ano = agora.getFullYear();
-      const hora = String(agora.getHours()).padStart(2, "0");
-      const min = String(agora.getMinutes()).padStart(2, "0");
-      const dataHora = `${dia}/${mes}/${ano} - ${hora}:${min}`;
-
-      let msg = `${icone}\n${item.veiculo}\n---------------------\n`;
-
-      if (valorPersonalizado !== "") {
-        msg += `*ADESÃO*\n- no ato da contratação\n💵 R$ ${formatarValor(valorPersonalizado)}\n---------------------\n`;
-      }
-
-      msg += `*MENSALIDADE*\n- após 30 dias da contratação\n💵 R$ ${formatarValor(mensalidadeFinal)}`;
+      msg += `*MENSALIDADE*\n- após 30 dias da contratação\n💵 ${mensalidadeFormatada}`;
       if (comReserva) {
         msg += `\n_(Carro Reserva incluso)_`;
       }
       msg += `\n---------------------\n`;
 
-      if (enviarFranquia && item.franquia) {
-        msg += `*FRANQUIA*\n🛡️ R$ ${formatarValor(item.franquia)}\n---------------------\n`;
+      if (enviarFranquia) {
+        msg += `*FRANQUIA*\n🛡️ ${franquiaFormatada}\n---------------------\n`;
       }
 
       msg += `*FABRICANTE:* ${item.marca}\n*TIPO:* ${item.tipo}\n---------------------\nConsulta realizada no dia:\n${dataHora}`;
 
       const link = "https://wa.me/?text=" + encodeURIComponent(msg);
       window.open(link, "_blank");
+    }
+
+    function gerarPDFCotacao(index, botao = null) {
+      const dados = obterDadosCotacao(index, botao);
+      if (!dados) return;
+
+      const {
+        item,
+        nomeCliente,
+        dataHora,
+        temAdesao,
+        adesaoFormatada,
+        comReserva,
+        mensalidadeFormatada,
+        enviarFranquia,
+        franquiaFormatada,
+        preferencias
+      } = dados;
+
+      document.getElementById("pdf-datahora").textContent = dataHora;
+      document.getElementById("pdf-cliente").textContent = nomeCliente || "Não informado";
+      document.getElementById("pdf-veiculo").textContent = item.veiculo || "-";
+      document.getElementById("pdf-marca").textContent = item.marca || "-";
+      document.getElementById("pdf-tipo").textContent = item.tipo || "-";
+
+      const boxAdesao = document.getElementById("pdf-box-adesao");
+      if (temAdesao) {
+        boxAdesao.style.display = "block";
+        document.getElementById("pdf-adesao").textContent = adesaoFormatada;
+      } else {
+        boxAdesao.style.display = "none";
+      }
+
+      document.getElementById("pdf-mensalidade").textContent = mensalidadeFormatada;
+      document.getElementById("pdf-mensalidade-nota").textContent = comReserva
+        ? "Após 30 dias • Carro Reserva incluso (+R$ 20,00)"
+        : "Após 30 dias da contratação";
+
+      const boxFranquia = document.getElementById("pdf-box-franquia");
+      if (enviarFranquia) {
+        boxFranquia.style.display = "block";
+        document.getElementById("pdf-franquia").textContent = franquiaFormatada;
+      } else {
+        boxFranquia.style.display = "none";
+      }
+
+      const listaPref = document.getElementById("pdf-preferencias");
+      listaPref.innerHTML = "";
+      const itensPref = preferencias.length > 0
+        ? preferencias
+        : ["Plano padrão sem adicionais selecionados no momento"];
+
+      itensPref.forEach((texto) => {
+        const li = document.createElement("li");
+        li.textContent = texto;
+        listaPref.appendChild(li);
+      });
+
+      const container = document.getElementById("pdf-container");
+      const elemento = document.getElementById("cotacao-pdf");
+
+      const baseNome = nomeCliente
+        ? `${item.veiculo || "Veiculo"}_${nomeCliente}`
+        : (item.veiculo || "Veiculo");
+
+      const nomeLimpo = baseNome
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-zA-Z0-9_-]+/g, "_")
+        .replace(/^_|_$/g, "");
+
+      const nomeArquivo = `Cotacao_${nomeLimpo || "Veiculo"}.pdf`;
+
+      const textoOriginal = botao ? botao.innerHTML : null;
+      if (botao) {
+        botao.disabled = true;
+        botao.innerHTML = "⏳ Gerando...";
+      }
+
+      container.style.display = "block";
+
+      html2pdf()
+        .set({
+          margin: [8, 8, 8, 8],
+          filename: nomeArquivo,
+          image: { type: "jpeg", quality: 0.98 },
+          html2canvas: { scale: 2, useCORS: true, logging: false },
+          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+        })
+        .from(elemento)
+        .save()
+        .then(() => {
+          container.style.display = "none";
+          if (botao) {
+            botao.disabled = false;
+            botao.innerHTML = textoOriginal;
+          }
+        })
+        .catch((err) => {
+          console.error("Erro ao gerar PDF:", err);
+          container.style.display = "none";
+          if (botao) {
+            botao.disabled = false;
+            botao.innerHTML = textoOriginal;
+          }
+          alert("Não foi possível gerar o PDF automaticamente. Se estiver abrindo o arquivo direto pelo computador, teste via servidor local.");
+        });
     }
 
     async function buscar() {
@@ -476,7 +917,6 @@
         return;
       }
 
-      // Loader corrigido
       divResultado.innerHTML = `<div style="text-align:center; padding:18px;"><div class="loader-spinner"></div><p style="margin-top:8px;">Buscando...</p></div>`;
 
       try {
@@ -503,12 +943,12 @@
           <table>
             <thead>
               <tr>
-                <th>VEÍCULO</th>
+                <th>VEÍCULO / CLIENTE</th>
                 <th>MENSALIDADE (R$)</th>
                 <th>FRANQUIA (R$)</th>
                 <th>OPCIONAIS</th>
                 <th>ADESÃO</th>
-                <th></th>
+                <th>AÇÕES</th>
               </tr>
             </thead>
             <tbody>
@@ -527,7 +967,16 @@
 
           tabela += `
             <tr>
-              <td>${emoji} <strong>${veiculo}</strong><br><small style="color:#ddd;">${marca} • ${tipo}</small></td>
+              <td>
+                ${emoji} <strong>${veiculo}</strong><br>
+                <small style="color:#ddd;">${marca} • ${tipo}</small>
+                <div style="margin-top:6px;">
+                  <input type="text" id="cliente-desk-${idx}" class="cliente-input-desktop"
+                         placeholder="Nome do cliente"
+                         oninput="sincronizarCliente(${idx}, 'desk')"
+                         style="width:165px; max-width:100%; padding:6px 8px; border-radius:6px; border:none; box-sizing:border-box;">
+                </div>
+              </td>
               <td id="mens-desk-${idx}">R$ ${formatarValor(mensalidade)}</td>
               <td>
                 <span id="fdesk-${idx}" data-real="${franquia}" data-visible="false">••••••</span>
@@ -549,10 +998,16 @@
                        style="width:85px; padding:6px; border-radius:6px; border:none;">
               </td>
               <td>
-                <button type="button" class="share-icon-btn" title="Compartilhar"
-                  onclick="compartilharWhatsApp(${idx}, this)">
-                  <img src="https://img.icons8.com/?size=512&id=16713&format=png" width="26">
-                </button>
+                <div class="acoes-cell">
+                  <button type="button" class="share-icon-btn" title="Enviar no WhatsApp"
+                    onclick="compartilharWhatsApp(${idx}, this)">
+                    <img src="https://img.icons8.com/?size=512&id=16713&format=png" width="26" alt="WhatsApp">
+                  </button>
+                  <button type="button" class="btn-pdf-desk" title="Baixar cotação em PDF"
+                    onclick="gerarPDFCotacao(${idx}, this)">
+                    📄 PDF
+                  </button>
+                </div>
               </td>
             </tr>
           `;
@@ -563,6 +1018,14 @@
               <p><strong>Mensalidade:</strong> <span id="mens-card-${idx}">R$ ${formatarValor(mensalidade)}</span></p>
               <p><strong>Franquia:</strong> <span id="franquia-${idx}" data-real="${franquia}" data-visible="false">••••••</span></p>
               <p><strong>Marca / Tipo:</strong> ${marca} • ${tipo}</p>
+
+              <div style="margin:10px 0;">
+                <label style="color:#ffd700; font-weight:bold;">Nome do cliente:</label>
+                <input type="text" id="cliente-card-${idx}" class="cliente-input"
+                       placeholder="Digite o nome do cliente"
+                       oninput="sincronizarCliente(${idx}, 'card')"
+                       style="width:100%; padding:6px 8px; border-radius:6px; border:none; margin-top:6px; box-sizing:border-box;">
+              </div>
 
               <div style="margin:10px 0; padding:8px; background:rgba(255,255,255,0.06); border-radius:8px;">
                 <label class="check-opcao">
@@ -584,8 +1047,11 @@
               <div class="btn-row">
                 <button type="button" id="toggle-card-${idx}" class="btn-toggle" onclick="toggleFranquia(${idx})">👁️ Mostrar</button>
                 <button type="button" class="btn-whatsapp btn-whatsapp-mobile" onclick="compartilharWhatsApp(${idx}, this)">
-                  <img src="https://img.icons8.com/?size=512&id=16713&format=png" width="24">
+                  <img src="https://img.icons8.com/?size=512&id=16713&format=png" width="24" alt="WhatsApp">
                   Enviar
+                </button>
+                <button type="button" class="btn-pdf-mobile" onclick="gerarPDFCotacao(${idx}, this)">
+                  📄 PDF
                 </button>
               </div>
             </div>
