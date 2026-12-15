@@ -1,4 +1,9 @@
-<!DOCTYPE html>
+import os
+import shutil
+
+# Verifica se o arquivo já existe na sessão ou cria a partir do conteúdo exato fornecido
+if not os.path.exists("index_padronizado-v3.html"):
+    html_content = """<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
@@ -314,7 +319,7 @@
       margin-top: 30px;
     }
 
-    /* ======= TEMPLATE DE COTAÇÃO PARA PDF (710PX COM MARGEM SEGURA A4) ======= */
+    /* ======= TEMPLATE DE COTAÇÃO PARA PDF ELEGANTE (710PX COM MARCA D'ÁGUA E FOTO DO VEÍCULO) ======= */
     #pdf-render-host {
       position: fixed;
       left: -10000px;
@@ -326,15 +331,17 @@
     }
 
     #cotacao-pdf {
+      position: relative;
       font-family: "Segoe UI", Arial, Helvetica, sans-serif;
       color: #1e293b;
       background: #ffffff;
       width: 710px;
       max-width: 710px;
       min-width: 710px;
-      padding: 12px 14px;
+      padding: 14px 16px;
       margin: 0;
       box-sizing: border-box;
+      overflow: hidden;
       overflow-wrap: break-word;
       word-wrap: break-word;
     }
@@ -343,30 +350,48 @@
       box-sizing: border-box;
     }
 
-    /* CABEÇALHO EMPRESA + EMISSÃO/VALIDADE */
+    /* Marca d'água elegante ao fundo / verso visual da proposta */
+    .pdf-watermark-layer {
+      position: absolute;
+      inset: 0;
+      background-image: url("PR23CINZA.png");
+      background-repeat: no-repeat;
+      background-position: center 58%;
+      background-size: 390px auto;
+      opacity: 0.11;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .pdf-content-layer {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Cabeçalho elegante com logomarca destacada e Emissão/Validade alinhados */
     .pdf-header-table {
       width: 100%;
       table-layout: fixed;
       border-collapse: collapse;
-      border-bottom: 2.5px solid #991b1b;
+      border-bottom: 3px solid #991b1b;
       margin-bottom: 10px;
     }
 
     .pdf-header-table td {
-      background: #ffffff !important;
+      background: rgba(255, 255, 255, 0.92) !important;
       border: none !important;
-      padding: 0 0 9px 0 !important;
+      padding: 0 0 10px 0 !important;
       vertical-align: middle;
       text-align: left !important;
     }
 
     .pdf-header-table td.pdf-brand-cell {
-      width: 68%;
+      width: 69%;
       padding-right: 10px !important;
     }
 
     .pdf-header-table td.pdf-meta-cell {
-      width: 32%;
+      width: 31%;
       text-align: right !important;
       vertical-align: middle;
     }
@@ -374,9 +399,9 @@
     .pdf-meta-badge {
       display: inline-block;
       background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-right: 3px solid #991b1b;
-      border-radius: 5px;
+      border: 1px solid #cbd5e1;
+      border-right: 3.5px solid #991b1b;
+      border-radius: 6px;
       padding: 6px 10px;
       font-size: 10.5px;
       color: #334155;
@@ -397,15 +422,24 @@
     .pdf-logo-col {
       display: table-cell;
       vertical-align: middle;
-      width: 56px;
-      padding-right: 10px;
+      width: 92px;
+      padding-right: 12px;
     }
 
-    .pdf-logo-col img {
-      max-height: 44px;
-      max-width: 52px;
+    .pdf-logo-frame {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 5px 7px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      text-align: center;
+    }
+
+    .pdf-logo-frame img {
+      max-height: 54px;
+      max-width: 76px;
       width: auto;
-      display: block;
+      display: inline-block;
     }
 
     .pdf-title-col {
@@ -415,29 +449,29 @@
 
     .pdf-titulo {
       margin: 0;
-      font-size: 16px;
+      font-size: 16.5px;
       font-weight: 800;
       color: #0f172a;
-      letter-spacing: 0.2px;
-      line-height: 1.2;
+      letter-spacing: 0.25px;
+      line-height: 1.18;
     }
 
     .pdf-subtitulo {
       margin: 3px 0 0;
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       color: #991b1b;
       line-height: 1.3;
     }
 
-    /* FAIXA DO CONSULTOR CENTRALIZADA NO TOPO */
+    /* Faixa centralizada do consultor no topo */
     .pdf-consultor-banner {
       width: 100%;
       table-layout: fixed;
       border-collapse: collapse;
       background: #1e293b;
-      border-radius: 6px;
-      margin-bottom: 13px;
+      border-radius: 7px;
+      margin-bottom: 12px;
     }
 
     .pdf-consultor-banner td {
@@ -465,7 +499,7 @@
       margin-top: 2px;
     }
 
-    /* TÍTULOS DE SEÇÃO */
+    /* Títulos de seção */
     .pdf-secao-titulo {
       font-size: 10px;
       font-weight: 700;
@@ -475,21 +509,69 @@
       margin: 0 0 5px;
     }
 
-    /* TABELA DE DADOS DO CLIENTE E VEÍCULO */
+    /* Bloco superior: Dados do Cliente/Veículo + Foto opcional do veículo */
+    .pdf-veiculo-grid {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      margin-bottom: 12px;
+    }
+
+    .pdf-veiculo-grid > tbody > tr > td {
+      background: transparent !important;
+      border: none !important;
+      padding: 0 !important;
+      vertical-align: top;
+      text-align: left !important;
+    }
+
+    .pdf-veiculo-foto-cell {
+      width: 168px;
+      padding-left: 10px !important;
+    }
+
+    .pdf-veiculo-foto-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 6px;
+      text-align: center;
+    }
+
+    .pdf-veiculo-foto-box img {
+      width: 100%;
+      height: 92px;
+      object-fit: cover;
+      border-radius: 5px;
+      display: block;
+      background: #e2e8f0;
+    }
+
+    .pdf-veiculo-foto-legenda {
+      margin-top: 4px;
+      font-size: 9.5px;
+      font-weight: 600;
+      color: #475569;
+      line-height: 1.25;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Tabela de dados do cliente e veículo */
     .pdf-tabela {
       width: 100%;
       table-layout: fixed;
       border-collapse: collapse;
-      margin-bottom: 13px;
-      font-size: 11.5px;
+      font-size: 11.2px;
       color: #1e293b;
     }
 
     .pdf-tabela td {
-      background: #ffffff !important;
+      background: rgba(255, 255, 255, 0.94) !important;
       color: #1e293b !important;
       text-align: left !important;
-      padding: 6px 10px !important;
+      padding: 6px 9px !important;
       border: 1px solid #cbd5e1 !important;
       overflow-wrap: break-word;
       word-wrap: break-word;
@@ -499,30 +581,30 @@
       background: #f1f5f9 !important;
       font-weight: 700;
       color: #334155 !important;
-      width: 17%;
+      width: 21%;
     }
 
-    /* CARDS DE CONDIÇÕES FINANCEIRAS */
+    /* Cards de condições financeiras */
     .pdf-cards-table {
       width: 100%;
       table-layout: fixed;
       border-collapse: separate;
       border-spacing: 8px 0;
-      margin: 0 0 13px 0;
+      margin: 0 0 12px 0;
     }
 
     .pdf-card-cell {
-      background: #f8fafc !important;
+      background: rgba(248, 250, 252, 0.95) !important;
       border: 1px solid #cbd5e1 !important;
       border-top: 3.5px solid #475569 !important;
       border-radius: 6px;
-      padding: 9px 10px !important;
+      padding: 8px 10px !important;
       text-align: left !important;
       vertical-align: top;
     }
 
     .pdf-card-cell.destaque {
-      background: #fff8f8 !important;
+      background: rgba(255, 248, 248, 0.96) !important;
       border-color: #fecaca !important;
       border-top-color: #b91c1c !important;
     }
@@ -540,7 +622,7 @@
     }
 
     .pdf-card-valor {
-      font-size: 15.5px;
+      font-size: 15px;
       font-weight: 800;
       color: #0f172a;
       margin-top: 3px;
@@ -557,42 +639,42 @@
       line-height: 1.25;
     }
 
-    /* PREFERÊNCIAS E ADICIONAIS */
+    /* Preferências e adicionais */
     .pdf-lista {
-      margin: 0 0 13px;
+      margin: 0 0 12px;
       padding: 8px 14px 8px 26px;
-      background: #f8fafc;
+      background: rgba(248, 250, 252, 0.94);
       border: 1px solid #cbd5e1;
       border-left: 3.5px solid #475569;
       border-radius: 6px;
       font-size: 11px;
-      line-height: 1.45;
+      line-height: 1.42;
       color: #1e293b;
     }
 
-    /* COBERTURAS DA MODALIDADE */
+    /* Coberturas da modalidade */
     .pdf-coberturas-box {
-      margin: 0 0 12px;
-      padding: 10px 14px;
-      background: #fafafa;
+      margin: 0 0 11px;
+      padding: 9px 14px;
+      background: rgba(250, 250, 250, 0.94);
       border: 1px solid #e2e8f0;
       border-top: 3px solid #991b1b;
       border-radius: 6px;
     }
 
     .pdf-coberturas-lista {
-      margin: 5px 0 0;
+      margin: 4px 0 0;
       padding-left: 17px;
-      font-size: 10.5px;
-      line-height: 1.42;
+      font-size: 10.4px;
+      line-height: 1.38;
       color: #1e293b;
     }
 
     .pdf-coberturas-lista li {
-      margin-bottom: 2.5px;
+      margin-bottom: 2px;
     }
 
-    /* RODAPÉ DISCRETO E LIMPO */
+    /* Rodapé discreto e limpo */
     .pdf-footer-table {
       width: 100%;
       table-layout: fixed;
@@ -602,9 +684,9 @@
     }
 
     .pdf-footer-table td {
-      background: #ffffff !important;
+      background: rgba(255, 255, 255, 0.92) !important;
       border: none !important;
-      padding: 7px 0 0 0 !important;
+      padding: 6px 0 0 0 !important;
       font-size: 9.8px;
       color: #64748b !important;
       text-align: left !important;
@@ -616,7 +698,7 @@
 
     /* MOBILE RESPONSIVE BEHAVIOR */
     @media (max-width: 820px) {
-      table:not(.pdf-header-table):not(.pdf-consultor-banner):not(.pdf-tabela):not(.pdf-cards-table):not(.pdf-footer-table) { display: none; }
+      table:not(.pdf-header-table):not(.pdf-consultor-banner):not(.pdf-veiculo-grid):not(.pdf-tabela):not(.pdf-cards-table):not(.pdf-footer-table) { display: none; }
       .card { display: block; }
       .consultor-grid { flex-direction: column; }
       .search-row { flex-direction: column; }
@@ -677,95 +759,117 @@
   <!-- TEMPLATE PARA GERAÇÃO DE PDF (710PX COM MARGEM SEGURA A4) -->
   <div id="pdf-render-host" aria-hidden="true">
     <div id="cotacao-pdf">
-      <table class="pdf-header-table">
-        <tr>
-          <td class="pdf-brand-cell">
-            <div class="pdf-brand-wrap">
-              <div class="pdf-logo-col" id="pdf-logo-col">
-                <img src="PR23.png" alt="Logo" onerror="document.getElementById('pdf-logo-col').style.display='none'" />
+      <div class="pdf-watermark-layer"></div>
+
+      <div class="pdf-content-layer">
+        <table class="pdf-header-table">
+          <tr>
+            <td class="pdf-brand-cell">
+              <div class="pdf-brand-wrap">
+                <div class="pdf-logo-col" id="pdf-logo-col">
+                  <div class="pdf-logo-frame">
+                    <img src="PR23.png" alt="Logo" onerror="document.getElementById('pdf-logo-col').style.display='none'" />
+                  </div>
+                </div>
+                <div class="pdf-title-col">
+                  <h2 class="pdf-titulo">PROPOSTA DE PROTEÇÃO VEICULAR</h2>
+                  <p class="pdf-subtitulo">Protercar • Plano Cobertura Total</p>
+                </div>
               </div>
-              <div class="pdf-title-col">
-                <h2 class="pdf-titulo">PROPOSTA DE PROTEÇÃO VEICULAR</h2>
-                <p class="pdf-subtitulo">Protercar • Plano Cobertura Total</p>
+            </td>
+            <td class="pdf-meta-cell">
+              <div class="pdf-meta-badge">
+                <div><strong>Emissão:</strong> <span id="pdf-datahora">-</span></div>
+                <div><strong>Validade:</strong> 3 dias úteis</div>
               </div>
-            </div>
-          </td>
-          <td class="pdf-meta-cell">
-            <div class="pdf-meta-badge">
-              <div><strong>Emissão:</strong> <span id="pdf-datahora">-</span></div>
-              <div><strong>Validade:</strong> 3 dias úteis</div>
-            </div>
-          </td>
-        </tr>
-      </table>
+            </td>
+          </tr>
+        </table>
 
-      <!-- FAIXA CENTRALIZADA DO CONSULTOR NO TOPO -->
-      <table class="pdf-consultor-banner">
-        <tr>
-          <td>
-            <div class="pdf-consultor-banner-main" id="pdf-consultor-topo">
-              Consultor de Vendas
-            </div>
-            <div class="pdf-consultor-banner-sub">
-              Atendimento personalizado para contratação • Proteção Veicular Protercar
-            </div>
-          </td>
-        </tr>
-      </table>
+        <!-- FAIXA CENTRALIZADA DO CONSULTOR NO TOPO -->
+        <table class="pdf-consultor-banner">
+          <tr>
+            <td>
+              <div class="pdf-consultor-banner-main" id="pdf-consultor-topo">
+                Consultor de Vendas
+              </div>
+              <div class="pdf-consultor-banner-sub">
+                Atendimento personalizado para contratação • Proteção Veicular Protercar
+              </div>
+            </td>
+          </tr>
+        </table>
 
-      <p class="pdf-secao-titulo">Dados do Cliente e do Veículo</p>
-      <table class="pdf-tabela">
-        <tr>
-          <td class="pdf-label">Cliente</td>
-          <td id="pdf-cliente" colspan="3">-</td>
-        </tr>
-        <tr>
-          <td class="pdf-label">Veículo</td>
-          <td id="pdf-veiculo" style="width:38%;">-</td>
-          <td class="pdf-label">Fabricante</td>
-          <td id="pdf-marca" style="width:28%;">-</td>
-        </tr>
-        <tr>
-          <td class="pdf-label">Modalidade</td>
-          <td id="pdf-tipo" colspan="3">-</td>
-        </tr>
-      </table>
+        <p class="pdf-secao-titulo">Dados do Cliente e do Veículo</p>
+        <table class="pdf-veiculo-grid">
+          <tbody>
+            <tr>
+              <td>
+                <table class="pdf-tabela">
+                  <tr>
+                    <td class="pdf-label">Cliente</td>
+                    <td id="pdf-cliente">-</td>
+                  </tr>
+                  <tr>
+                    <td class="pdf-label">Veículo</td>
+                    <td id="pdf-veiculo">-</td>
+                  </tr>
+                  <tr>
+                    <td class="pdf-label">Fabricante</td>
+                    <td id="pdf-marca">-</td>
+                  </tr>
+                  <tr>
+                    <td class="pdf-label">Modalidade</td>
+                    <td id="pdf-tipo">-</td>
+                  </tr>
+                </table>
+              </td>
+              <td class="pdf-veiculo-foto-cell" id="pdf-veiculo-foto-cell">
+                <div class="pdf-veiculo-foto-box">
+                  <img id="pdf-veiculo-foto" src="" alt="Foto do veículo" crossorigin="anonymous" />
+                  <div class="pdf-veiculo-foto-legenda" id="pdf-veiculo-foto-legenda">Veículo ilustrativo</div>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
 
-      <p class="pdf-secao-titulo">Condições Financeiras</p>
-      <table class="pdf-cards-table" id="pdf-cards">
-        <tr>
-          <td class="pdf-card-cell" id="pdf-box-adesao">
-            <div class="pdf-card-label">Adesão</div>
-            <div class="pdf-card-valor" id="pdf-adesao">-</div>
-            <div class="pdf-card-nota">No ato da contratação</div>
-          </td>
-          <td class="pdf-card-cell destaque">
-            <div class="pdf-card-label">Mensalidade</div>
-            <div class="pdf-card-valor" id="pdf-mensalidade">-</div>
-            <div class="pdf-card-nota" id="pdf-mensalidade-nota">Após 30 dias da contratação</div>
-          </td>
-          <td class="pdf-card-cell" id="pdf-box-franquia">
-            <div class="pdf-card-label">Franquia</div>
-            <div class="pdf-card-valor" id="pdf-franquia">-</div>
-            <div class="pdf-card-nota">Participação em sinistro</div>
-          </td>
-        </tr>
-      </table>
+        <p class="pdf-secao-titulo">Condições Financeiras</p>
+        <table class="pdf-cards-table" id="pdf-cards">
+          <tr>
+            <td class="pdf-card-cell" id="pdf-box-adesao">
+              <div class="pdf-card-label">Adesão</div>
+              <div class="pdf-card-valor" id="pdf-adesao">-</div>
+              <div class="pdf-card-nota">No ato da contratação</div>
+            </td>
+            <td class="pdf-card-cell destaque">
+              <div class="pdf-card-label">Mensalidade</div>
+              <div class="pdf-card-valor" id="pdf-mensalidade">-</div>
+              <div class="pdf-card-nota" id="pdf-mensalidade-nota">Após 30 dias da contratação</div>
+            </td>
+            <td class="pdf-card-cell" id="pdf-box-franquia">
+              <div class="pdf-card-label">Franquia</div>
+              <div class="pdf-card-valor" id="pdf-franquia">-</div>
+              <div class="pdf-card-nota">Participação em sinistro</div>
+            </td>
+          </tr>
+        </table>
 
-      <p class="pdf-secao-titulo">Preferências e Adicionais Selecionados</p>
-      <ul class="pdf-lista" id="pdf-preferencias"></ul>
+        <p class="pdf-secao-titulo">Preferências e Adicionais Selecionados</p>
+        <ul class="pdf-lista" id="pdf-preferencias"></ul>
 
-      <div class="pdf-coberturas-box">
-        <p class="pdf-secao-titulo" id="pdf-coberturas-titulo">Coberturas da Modalidade</p>
-        <ul class="pdf-coberturas-lista" id="pdf-coberturas-lista"></ul>
+        <div class="pdf-coberturas-box">
+          <p class="pdf-secao-titulo" id="pdf-coberturas-titulo">Coberturas da Modalidade</p>
+          <ul class="pdf-coberturas-lista" id="pdf-coberturas-lista"></ul>
+        </div>
+
+        <table class="pdf-footer-table">
+          <tr>
+            <td>Cotação emitida para fins de apresentação comercial.</td>
+            <td class="pdf-footer-right">Sujeita à análise e confirmação no ato da adesão.</td>
+          </tr>
+        </table>
       </div>
-
-      <table class="pdf-footer-table">
-        <tr>
-          <td>Cotação emitida para fins de apresentação comercial.</td>
-          <td class="pdf-footer-right">Sujeita à análise e confirmação no ato da adesão.</td>
-        </tr>
-      </table>
     </div>
   </div>
 
@@ -876,9 +980,98 @@
       };
     }
 
+    // Busca foto oficial via Wikipedia/Wikimedia quando disponível ou usa SVG ilustrativo local sem depender de rede externa
+    function criarImagemIlustrativaSVG(tipo, veiculo) {
+      const normalizado = (tipo || "").toString().toLowerCase();
+      const isMoto = normalizado.includes("moto");
+      const rotulo = isMoto ? "MOTOCICLETA • ILUSTRATIVA" : "AUTOMÓVEL • ILUSTRATIVO";
+      const nomeCurto = (veiculo || "Veículo").slice(0, 26).replace(/[<>&"]/g, "");
+
+      const svg = isMoto
+        ? `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180">
+            <rect width="320" height="180" rx="12" fill="#f1f5f9"/>
+            <rect x="0" y="132" width="320" height="48" fill="#e2e8f0"/>
+            <circle cx="84" cy="128" r="26" fill="none" stroke="#1e293b" stroke-width="6"/>
+            <circle cx="236" cy="128" r="26" fill="none" stroke="#1e293b" stroke-width="6"/>
+            <path d="M92 124 L135 88 L188 88 L226 122" fill="none" stroke="#991b1b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M178 88 L202 64 L222 64" fill="none" stroke="#334155" stroke-width="5" stroke-linecap="round"/>
+            <rect x="132" y="76" width="44" height="14" rx="5" fill="#dc2626"/>
+            <text x="160" y="24" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#991b1b">${rotulo}</text>
+            <text x="160" y="166" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#334155">${nomeCurto}</text>
+          </svg>`
+        : `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180">
+            <rect width="320" height="180" rx="12" fill="#f1f5f9"/>
+            <rect x="0" y="132" width="320" height="48" fill="#e2e8f0"/>
+            <path d="M62 122 L76 88 L112 64 L198 64 L234 88 L258 96 L262 122 Z" fill="#991b1b"/>
+            <path d="M116 70 L192 70 L218 88 L92 88 Z" fill="#e2e8f0"/>
+            <circle cx="96" cy="124" r="21" fill="#1e293b"/>
+            <circle cx="96" cy="124" r="10" fill="#cbd5e1"/>
+            <circle cx="224" cy="124" r="21" fill="#1e293b"/>
+            <circle cx="224" cy="124" r="10" fill="#cbd5e1"/>
+            <text x="160" y="24" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#991b1b">${rotulo}</text>
+            <text x="160" y="166" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#334155">${nomeCurto}</text>
+          </svg>`;
+
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    async function buscarFotoVeiculo(item) {
+      const fallback = criarImagemIlustrativaSVG(item.tipo, item.veiculo);
+      const termoBase = (item.veiculo || "")
+        .replace(/\\b(19|20)\\d{2}(\\/(19|20)\\d{2})?\\b/g, "")
+        .replace(/\\b(1\\.0|1\\.3|1\\.4|1\\.5|1\\.6|1\\.8|2\\.0|16v|8v|flex|aut\\.?|mec\\.?|cd|cvt|tsi|tdi)\\b/gi, "")
+        .trim();
+
+      const consulta = `${item.marca || ""} ${termoBase}`.trim();
+      if (!consulta) {
+        return { src: fallback, legenda: "Imagem ilustrativa" };
+      }
+
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 2200);
+        const endpoint = "https://pt.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=pageimages&piprop=thumbnail&pithumbsize=320&generator=search&gsrlimit=1&gsrsearch=" + encodeURIComponent(consulta);
+        const resp = await fetch(endpoint, { signal: controller.signal });
+        clearTimeout(timer);
+
+        if (!resp.ok) return { src: fallback, legenda: "Imagem ilustrativa" };
+        const json = await resp.json();
+        const pages = json && json.query && json.query.pages ? Object.values(json.query.pages) : [];
+        const thumb = pages.length > 0 && pages[0].thumbnail && pages[0].thumbnail.source ? pages[0].thumbnail.source : "";
+
+        if (!thumb) {
+          return { src: fallback, legenda: "Imagem ilustrativa" };
+        }
+
+        // Verifica se a imagem carrega com CORS liberado para o html2canvas
+        const imgOk = await new Promise((resolve) => {
+          const probe = new Image();
+          probe.crossOrigin = "anonymous";
+          const t = setTimeout(() => resolve(false), 2000);
+          probe.onload = () => {
+            clearTimeout(t);
+            resolve(probe.naturalWidth > 0);
+          };
+          probe.onerror = () => {
+            clearTimeout(t);
+            resolve(false);
+          };
+          probe.src = thumb;
+        });
+
+        if (imgOk) {
+          return { src: thumb, legenda: `Referência: ${consulta}` };
+        }
+      } catch (e) {
+        // Falha silenciosa para ilustrativo local
+      }
+
+      return { src: fallback, legenda: "Imagem ilustrativa" };
+    }
+
     function converterNumero(valor) {
       if (valor === null || valor === undefined || valor === "") return 0;
-      const n = Number(String(valor).replace(/[^\d,.-]/g, "").replace(",", "."));
+      const n = Number(String(valor).replace(/[^\\d,.-]/g, "").replace(",", "."));
       return isNaN(n) ? 0 : n;
     }
 
@@ -1074,55 +1267,32 @@
         franquiaFormatada
       } = dados;
 
-      let msg = `${icone}
-${item.veiculo}`;
+      let msg = `${icone}\\n${item.veiculo}`;
       if (nomeCliente) {
-        msg += `
-*CLIENTE:* ${nomeCliente}`;
+        msg += `\\n*CLIENTE:* ${nomeCliente}`;
       }
-      msg += `
----------------------
-`;
+      msg += `\\n---------------------\\n`;
 
       if (temAdesao) {
-        msg += `*ADESÃO*
-- no ato da contratação
-💵 ${adesaoFormatada}
----------------------
-`;
+        msg += `*ADESÃO*\\n- no ato da contratação\\n💵 ${adesaoFormatada}\\n---------------------\\n`;
       }
 
-      msg += `*MENSALIDADE*
-- após 30 dias da contratação
-💵 ${mensalidadeFormatada}`;
+      msg += `*MENSALIDADE*\\n- após 30 dias da contratação\\n💵 ${mensalidadeFormatada}`;
       if (comReserva) {
-        msg += `
-_(Carro Reserva incluso)_`;
+        msg += `\\n_(Carro Reserva incluso)_`;
       }
-      msg += `
----------------------
-`;
+      msg += `\\n---------------------\\n`;
 
       if (enviarFranquia) {
-        msg += `*FRANQUIA*
-🛡️ ${franquiaFormatada}
----------------------
-`;
+        msg += `*FRANQUIA*\\n🛡️ ${franquiaFormatada}\\n---------------------\\n`;
       }
 
-      msg += `*FABRICANTE:* ${item.marca}
-*TIPO:* ${item.tipo}
----------------------
-Consulta realizada no dia:
-${dataHora}`;
+      msg += `*FABRICANTE:* ${item.marca}\\n*TIPO:* ${item.tipo}\\n---------------------\\nConsulta realizada no dia:\\n${dataHora}`;
 
       if (consultor.nome || consultor.telefone) {
-        msg += `
----------------------
-*CONSULTOR:* ${consultor.nome || "Consultor de Vendas"}`;
+        msg += `\\n---------------------\\n*CONSULTOR:* ${consultor.nome || "Consultor de Vendas"}`;
         if (consultor.telefone) {
-          msg += `
-📞 ${consultor.telefone}`;
+          msg += `\\n📞 ${consultor.telefone}`;
         }
       }
 
@@ -1130,9 +1300,15 @@ ${dataHora}`;
       window.open(link, "_blank");
     }
 
-    function gerarPDFCotacao(index, botao = null) {
+    async function gerarPDFCotacao(index, botao = null) {
       const dados = obterDadosCotacao(index, botao);
       if (!dados) return;
+
+      const textoOriginal = botao ? botao.innerHTML : null;
+      if (botao) {
+        botao.disabled = true;
+        botao.innerHTML = "⏳ Gerando...";
+      }
 
       const {
         item,
@@ -1168,6 +1344,17 @@ ${dataHora}`;
       document.getElementById("pdf-veiculo").textContent = item.veiculo || "-";
       document.getElementById("pdf-marca").textContent = item.marca || "-";
       document.getElementById("pdf-tipo").textContent = item.tipo || "-";
+
+      // Atualiza imagem do veículo (foto real quando disponível ou ilustração limpa)
+      const fotoInfo = await buscarFotoVeiculo(item);
+      const elFoto = document.getElementById("pdf-veiculo-foto");
+      const elLegenda = document.getElementById("pdf-veiculo-foto-legenda");
+      if (elFoto) {
+        elFoto.src = fotoInfo.src;
+      }
+      if (elLegenda) {
+        elLegenda.textContent = fotoInfo.legenda;
+      }
 
       const boxAdesao = document.getElementById("pdf-box-adesao");
       if (temAdesao) {
@@ -1212,8 +1399,6 @@ ${dataHora}`;
         listaCob.appendChild(li);
       });
 
-      // Cria um clone limpo em contêiner estático fora da área visível (710px)
-      // para encaixar com sobra dentro da página A4 (210mm com margens de 8mm)
       const templateOriginal = document.getElementById("cotacao-pdf");
       const sandbox = document.createElement("div");
       sandbox.style.position = "absolute";
@@ -1238,17 +1423,11 @@ ${dataHora}`;
 
       const nomeLimpo = baseNome
         .normalize("NFD")
-        .replace(/[̀-ͯ]/g, "")
+        .replace(/[\\u0300-\\u036f]/g, "")
         .replace(/[^a-zA-Z0-9_-]+/g, "_")
         .replace(/^_|_$/g, "");
 
       const nomeArquivo = `Cotacao_${nomeLimpo || "Veiculo"}.pdf`;
-
-      const textoOriginal = botao ? botao.innerHTML : null;
-      if (botao) {
-        botao.disabled = true;
-        botao.innerHTML = "⏳ Gerando...";
-      }
 
       const limparSandbox = () => {
         if (sandbox && sandbox.parentNode) {
@@ -1292,7 +1471,7 @@ ${dataHora}`;
     async function buscar() {
       const campoBusca = document.getElementById("busca");
       const termoRaw = campoBusca.value || "";
-      const termo = termoRaw.trim().replace(/\s+/g, " ");
+      const termo = termoRaw.trim().replace(/\\s+/g, " ");
       const divResultado = document.getElementById("resultado");
       const alertaInfo = document.getElementById("alertaInfo");
       const alertaCritico = document.getElementById("alertaCritico");
@@ -1474,3 +1653,8 @@ ${dataHora}`;
   </script>
 </body>
 </html>
+"""
+    with open("index_padronizado-v3.html", "w", encoding="utf-8") as f:
+        f.write(html_content)
+
+print("Arquivo pronto para download:", os.path.abspath("index_padronizado-v3.html"), os.path.getsize("index_padronizado-v3.html"))
