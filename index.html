@@ -975,7 +975,6 @@
       };
     }
 
-    // Busca foto oficial via Wikipedia/Wikimedia quando disponível ou usa SVG ilustrativo local sem depender de rede externa
     function criarImagemIlustrativaSVG(tipo, veiculo) {
       const normalizado = (tipo || "").toString().toLowerCase();
       const isMoto = normalizado.includes("moto");
@@ -1013,8 +1012,8 @@
     async function buscarFotoVeiculo(item) {
       const fallback = criarImagemIlustrativaSVG(item.tipo, item.veiculo);
       const termoBase = (item.veiculo || "")
-        .replace(/\\b(19|20)\\d{2}(\\/(19|20)\\d{2})?\\b/g, "")
-        .replace(/\\b(1\\.0|1\\.3|1\\.4|1\\.5|1\\.6|1\\.8|2\\.0|16v|8v|flex|aut\\.?|mec\\.?|cd|cvt|tsi|tdi)\\b/gi, "")
+        .replace(/\b(19|20)\d{2}(\/(19|20)\d{2})?\b/g, "")
+        .replace(/\b(1\.0|1\.3|1\.4|1\.5|1\.6|1\.8|2\.0|16v|8v|flex|aut\.?|mec\.?|cd|cvt|tsi|tdi)\b/gi, "")
         .trim();
 
       const consulta = `${item.marca || ""} ${termoBase}`.trim();
@@ -1038,7 +1037,6 @@
           return { src: fallback, legenda: "Imagem ilustrativa" };
         }
 
-        // Verifica se a imagem carrega com CORS liberado para o html2canvas
         const imgOk = await new Promise((resolve) => {
           const probe = new Image();
           probe.crossOrigin = "anonymous";
@@ -1066,7 +1064,7 @@
 
     function converterNumero(valor) {
       if (valor === null || valor === undefined || valor === "") return 0;
-      const n = Number(String(valor).replace(/[^\\d,.-]/g, "").replace(",", "."));
+      const n = Number(String(valor).replace(/[^\d,.-]/g, "").replace(",", "."));
       return isNaN(n) ? 0 : n;
     }
 
@@ -1262,32 +1260,32 @@
         franquiaFormatada
       } = dados;
 
-      let msg = `${icone}\\n${item.veiculo}`;
+      let msg = `${icone}\n${item.veiculo}`;
       if (nomeCliente) {
-        msg += `\\n*CLIENTE:* ${nomeCliente}`;
+        msg += `\n*CLIENTE:* ${nomeCliente}`;
       }
-      msg += `\\n---------------------\\n`;
+      msg += `\n---------------------\n`;
 
       if (temAdesao) {
-        msg += `*ADESÃO*\\n- no ato da contratação\\n💵 ${adesaoFormatada}\\n---------------------\\n`;
+        msg += `*ADESÃO*\n- no ato da contratação\n💵 ${adesaoFormatada}\n---------------------\n`;
       }
 
-      msg += `*MENSALIDADE*\\n- após 30 dias da contratação\\n💵 ${mensalidadeFormatada}`;
+      msg += `*MENSALIDADE*\n- após 30 dias da contratação\n💵 ${mensalidadeFormatada}`;
       if (comReserva) {
-        msg += `\\n_(Carro Reserva incluso)_`;
+        msg += `\n_(Carro Reserva incluso)_`;
       }
-      msg += `\\n---------------------\\n`;
+      msg += `\n---------------------\n`;
 
       if (enviarFranquia) {
-        msg += `*FRANQUIA*\\n🛡️ ${franquiaFormatada}\\n---------------------\\n`;
+        msg += `*FRANQUIA*\n🛡️ ${franquiaFormatada}\n---------------------\n`;
       }
 
-      msg += `*FABRICANTE:* ${item.marca}\\n*TIPO:* ${item.tipo}\\n---------------------\\nConsulta realizada no dia:\\n${dataHora}`;
+      msg += `*FABRICANTE:* ${item.marca}\n*TIPO:* ${item.tipo}\n---------------------\nConsulta realizada no dia:\n${dataHora}`;
 
       if (consultor.nome || consultor.telefone) {
-        msg += `\\n---------------------\\n*CONSULTOR:* ${consultor.nome || "Consultor de Vendas"}`;
+        msg += `\n---------------------\n*CONSULTOR:* ${consultor.nome || "Consultor de Vendas"}`;
         if (consultor.telefone) {
-          msg += `\\n📞 ${consultor.telefone}`;
+          msg += `\n📞 ${consultor.telefone}`;
         }
       }
 
@@ -1319,7 +1317,6 @@
         preferencias
       } = dados;
 
-      // Preenche faixa superior centralizada com dados do consultor
       const partesConsultor = [];
       if (consultor.nome) {
         partesConsultor.push(`<span class="destaque-ouro">Consultor:</span> ${consultor.nome}`);
@@ -1340,7 +1337,6 @@
       document.getElementById("pdf-marca").textContent = item.marca || "-";
       document.getElementById("pdf-tipo").textContent = item.tipo || "-";
 
-      // Atualiza imagem do veículo (foto real quando disponível ou ilustração limpa)
       const fotoInfo = await buscarFotoVeiculo(item);
       const elFoto = document.getElementById("pdf-veiculo-foto");
       const elLegenda = document.getElementById("pdf-veiculo-foto-legenda");
@@ -1418,7 +1414,7 @@
 
       const nomeLimpo = baseNome
         .normalize("NFD")
-        .replace(/[\\u0300-\\u036f]/g, "")
+        .replace(/[\u0300-\u036f]/g, "")
         .replace(/[^a-zA-Z0-9_-]+/g, "_")
         .replace(/^_|_$/g, "");
 
@@ -1466,7 +1462,7 @@
     async function buscar() {
       const campoBusca = document.getElementById("busca");
       const termoRaw = campoBusca.value || "";
-      const termo = termoRaw.trim().replace(/\\s+/g, " ");
+      const termo = termoRaw.trim().replace(/\s+/g, " ");
       const divResultado = document.getElementById("resultado");
       const alertaInfo = document.getElementById("alertaInfo");
       const alertaCritico = document.getElementById("alertaCritico");
