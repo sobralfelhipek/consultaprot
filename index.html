@@ -400,7 +400,8 @@
       const item = resultadosAtuais[index];
       if (!item) return;
 
-      const chkDesk = document.getElementById(`reserva-desk-${index}`); const chkCard = document.getElementById(`reserva-card-${index}`);
+      const chkDesk = document.getElementById(`reserva-desk-${index}`);
+      const chkCard = document.getElementById(`reserva-card-${index}`);
 
       // Sincroniza os checkboxes desktop e mobile
       let ativo = false;
@@ -417,7 +418,8 @@
       const textoFormatado = `R$ ${formatarValor(valorFinal)}`;
       const tagReserva = ativo ? `<br><span class="badge-reserva">+ Carro Reserva</span>` : "";
 
-      const elMensDesk = document.getElementById(`mens-desk-${index}`); const elMensCard = document.getElementById(`mens-card-${index}`);
+      const elMensDesk = document.getElementById(`mens-desk-${index}`);
+      const elMensCard = document.getElementById(`mens-card-${index}`);
 
       if (elMensDesk) elMensDesk.innerHTML = textoFormatado + tagReserva;
       if (elMensCard) elMensCard.innerHTML = textoFormatado + (ativo ? ` <span class="badge-reserva">+ Carro Reserva</span>` : "");
@@ -426,4 +428,286 @@
     // Sincroniza checkbox de franquia entre desktop e mobile
     function sincronizarFranquia(index, origem) {
       const chkDesk = document.getElementById(`enviar-franq-desk-${index}`);
-      const chkCard = document.getElementById(`enviar-franq
+      const chkCard = document.getElementById(`enviar-franq-card-${index}`);
+
+      if (origem === "desk" && chkDesk && chkCard) {
+        chkCard.checked = chkDesk.checked;
+      } else if (origem === "card" && chkCard && chkDesk) {
+        chkDesk.checked = chkCard.checked;
+      }
+    }
+
+    // Mostrar/Ocultar franquia na tela
+    function toggleFranquia(index) {
+      const elDesk = document.getElementById(`fdesk-${index}`);
+      const elCard = document.getElementById(`franquia-${index}`);
+      const btnDesk = document.getElementById(`toggle-desk-${index}`);
+      const btnCard = document.getElementById(`toggle-card-${index}`);
+
+      const currentlyHidden =
+        (elCard && elCard.dataset.visible === "false") ||
+        (elDesk && elDesk.dataset.visible === "false");
+
+      if (elDesk) {
+        if (currentlyHidden) {
+          elDesk.innerText = `R$ ${formatarValor(elDesk.dataset.real)}`;
+          elDesk.dataset.visible = "true";
+          if (btnDesk) btnDesk.innerText = "Ocultar";
+        } else {
+          elDesk.innerText = "••••••";
+          elDesk.dataset.visible = "false";
+          if (btnDesk) btnDesk.innerText = "Mostrar";
+        }
+      }
+
+      if (elCard) {
+        if (currentlyHidden) {
+          elCard.innerText = `R$ ${formatarValor(elCard.dataset.real)}`;
+          elCard.dataset.visible = "true";
+          if (btnCard) btnCard.innerText = "👁️ Ocultar";
+        } else {
+          elCard.innerText = "••••••";
+          elCard.dataset.visible = "false";
+          if (btnCard) btnCard.innerText = "👁️ Mostrar";
+        }
+      }
+    }
+
+    // Monta e abre a mensagem no WhatsApp
+    function compartilharWhatsApp(index, botao = null) {
+      const item = resultadosAtuais[index];
+      if (!item) return;
+
+      const tipo = (item.tipo || "").toString().toLowerCase();
+      const icone = tipo === "carro" ? "🚗" : tipo === "moto" ? "🏍️" : "";
+
+      let valorPersonalizado = "";
+
+      if (botao) {
+        const card = botao.closest(".card");
+        if (card) {
+          const inputValor = card.querySelector(".valor-input");
+          if (inputValor && inputValor.value.trim() !== "") {
+            valorPersonalizado = inputValor.value.trim();
+          }
+        }
+
+        const row = botao.closest("tr");
+        if (row) {
+          const inputDesktop = row.querySelector(".valor-input-desktop");
+          if (inputDesktop && inputDesktop.value.trim() !== "") {
+            valorPersonalizado = inputDesktop.value.trim();
+          }
+        }
+      }
+
+      // Verifica se Carro Reserva está marcado
+      const chkReserva = document.getElementById(`reserva-desk-${index}`) || document.getElementById(`reserva-card-${index}`);
+      const comCarroReserva = chkReserva ? chkReserva.checked : false;
+
+      // Verifica se Enviar Franquia está marcado
+      const chkFranquia = document.getElementById(`enviar-franq-desk-${index}`) || document.getElementById(`enviar-franq-card-${index}`);
+      const enviarFranquia = chkFranquia ? chkFranquia.checked : false;
+
+      // Calcula mensalidade final
+      const mensalidadeBase = parseNumero(item.mensalidade);
+      const mensalidadeFinal = comCarroReserva ? mensalidadeBase + 20 : mensalidadeBase;
+
+      // Data/hora atual
+      const agora = new Date();
+      const dia = String(agora.getDate()).padStart(2, "0");
+      const mes = String(agora.getMonth() + 1).padStart(2, "0");
+      const ano = agora.getFullYear();
+      const hora = String(agora.getHours()).padStart(2, "0");
+      const min = String(agora.getMinutes()).padStart(2, "0");
+      const dataHora = `${dia}/${mes}/${ano} - ${hora}:${min}`;
+
+      let msg = `${icone} *${item.veiculo}*\n---------------------\n`;
+
+      if (valorPersonalizado !== "") {
+        msg += `*ADESÃO*\n- no ato da contratação\n💵 R$ ${formatarValor(valorPersonalizado)}\n---------------------\n`;
+      }
+
+      msg += `*MENSALIDADE*\n- após 30 dias da contratação\n💵 R$ ${formatarValor(mensalidadeFinal)}`;
+      if (comCarroReserva) {
+        msg += `\n_(Carro Reserva incluso)_`;
+      }
+      msg += `\n---------------------\n`;
+
+      if (enviarFranquia && item.franquia) {
+        msg += `*FRANQUIA (Cota de Participação)*\n🛡️ R$ ${formatarValor(item.franquia)}\n---------------------\n`;
+      }
+
+      msg += `*FABRICANTE:* ${item.marca}\n*TIPO:* ${item.tipo}\n---------------------\nConsulta realizada no dia:\n${dataHora}`;
+
+      const link = "https://wa.me/?text=" + encodeURIComponent(msg);
+      window.open(link, "_blank");
+    }
+
+    async function buscar() {
+      const campoBusca = document.getElementById("busca");
+      const termoRaw = campoBusca.value || "";
+      const termo = termoRaw.trim().replace(/\s+/g, " ");
+      const divResultado = document.getElementById("resultado");
+      const alertaInfo = document.getElementById("alertaInfo");
+      const alertaCritico = document.getElementById("alertaCritico");
+      const novaBuscaBtn = document.getElementById("novaBusca");
+      const searchContainer = document.getElementById("searchContainer");
+
+      divResultado.innerHTML = "";
+      alertaInfo.style.display = "none";
+      alertaCritico.style.display = "none";
+      novaBuscaBtn.style.display = "none";
+
+      if (!termo) {
+        divResultado.innerHTML = "<p class='nenhum-resultado'>Digite algo para buscar.</p>";
+        return;
+      }
+
+      // Loader animado corrigido
+      divResultado.innerHTML = `
+        <div style="text-align:center; padding:24px;">
+          <div class="loader-spinner"></div>
+          <p style="margin-top:10px; color:#fff;">Buscando...</p>
+        </div>
+      `;
+
+      try {
+        const resposta = await fetch(url + encodeURIComponent(termo));
+        const data = await resposta.json();
+
+        if (!data || data.length === 0 || data[0].erro) {
+          divResultado.innerHTML = `<p class='nenhum-resultado'>${data && data[0] && data[0].erro ? data[0].erro : 'Nenhum veículo encontrado.'}</p>`;
+          novaBuscaBtn.style.display = "block";
+          return;
+        }
+
+        resultadosAtuais = data;
+
+        alertaInfo.style.display = "block";
+        alertaCritico.style.display = "block";
+        novaBuscaBtn.style.display = "block";
+        searchContainer.style.display = "none";
+
+        let tabela = `
+          <table>
+            <thead>
+              <tr>
+                <th>VEÍCULO</th>
+                <th>MENSALIDADE</th>
+                <th>FRANQUIA</th>
+                <th>OPCIONAIS / ENVIO</th>
+                <th>ADESÃO (R$)</th>
+                <th>ENVIAR</th>
+              </tr>
+            </thead>
+            <tbody>
+        `;
+
+        let cards = "";
+
+        data.forEach((item, idx) => {
+          const veiculo = item.veiculo || "";
+          const mensalidade = item.mensalidade || "";
+          const franquia = item.franquia || "";
+          const marca = item.marca || "";
+          const tipo = item.tipo || "";
+
+          const emoji = (tipo.toString().toLowerCase() === "carro") ? "🚗" : (tipo.toString().toLowerCase() === "moto") ? "🏍️" : "";
+
+          // LINHA DA TABELA (DESKTOP)
+          tabela += `
+            <tr>
+              <td>
+                <strong>${emoji} ${veiculo}</strong><br>
+                <small style="color:#ccc;">${marca} • ${tipo}</small>
+              </td>
+              <td id="mens-desk-${idx}">R$ ${formatarValor(mensalidade)}</td>
+              <td>
+                <span id="fdesk-${idx}" data-real="${franquia}" data-visible="false">••••••</span>
+                <button id="toggle-desk-${idx}" class="toggle-franquia-btn" onclick="toggleFranquia(${idx})">Mostrar</button>
+              </td>
+              <td style="text-align:left; padding-left:14px;">
+                <label class="check-label" style="display:flex; margin-bottom:6px;">
+                  <input type="checkbox" id="reserva-desk-${idx}" onchange="atualizarMensalidade(${idx}, 'desk')">
+                  Carro Reserva (+R$ 20)
+                </label>
+                <label class="check-label" style="display:flex;">
+                  <input type="checkbox" id="enviar-franq-desk-${idx}" onchange="sincronizarFranquia(${idx}, 'desk')">
+                  Enviar Franquia
+                </label>
+              </td>
+              <td style="text-align:center;">
+                <input type="number" class="valor-input-desktop"
+                       placeholder="Ex: 150"
+                       style="width:85px; padding:6px; border-radius:6px; border:none;">
+              </td>
+              <td>
+                <button class="share-icon-btn" title="Compartilhar no WhatsApp"
+                  onclick="compartilharWhatsApp(${idx}, this)">
+                  <img src="https://img.icons8.com/?size=512&id=16713&format=png" width="28" alt="WhatsApp">
+                </button>
+              </td>
+            </tr>
+          `;
+
+          // CARD (MOBILE)
+          cards += `
+            <div class="card" id="card-${idx}">
+              <div class="card-title">${emoji} ${veiculo}</div>
+              <p><strong>Mensalidade:</strong> <span id="mens-card-${idx}">R$ ${formatarValor(mensalidade)}</span></p>
+              <p><strong>Franquia:</strong> <span id="franquia-${idx}" data-real="${franquia}" data-visible="false">••••••</span></p>
+              <p><strong>Marca / Tipo:</strong> ${marca} • ${tipo}</p>
+
+              <div class="opcoes-box">
+                <label class="check-label">
+                  <input type="checkbox" id="reserva-card-${idx}" onchange="atualizarMensalidade(${idx}, 'card')">
+                  Incluir Carro Reserva (+ R$ 20,00)
+                </label>
+                <label class="check-label">
+                  <input type="checkbox" id="enviar-franq-card-${idx}" onchange="sincronizarFranquia(${idx}, 'card')">
+                  Enviar valor da Franquia na cotação
+                </label>
+              </div>
+
+              <div class="campo-valor">
+                <label style="color:#ffd700; font-weight:bold; font-size:0.9rem;">Adesão (opcional):</label>
+                <input type="number" class="valor-input" placeholder="Valor adesão cobrado (ex: 150)"
+                       style="width:100%; padding:8px; border-radius:6px; border:none; margin-top:5px; box-sizing:border-box;">
+              </div>
+
+              <div class="btn-row">
+                <button id="toggle-card-${idx}" class="btn-toggle" onclick="toggleFranquia(${idx})">👁️ Mostrar Franquia</button>
+                <button class="btn-whatsapp" onclick="compartilharWhatsApp(${idx}, this)">
+                  <img src="https://img.icons8.com/?size=512&id=16713&format=png" width="22" alt="WhatsApp">
+                  Enviar Cotação
+                </button>
+              </div>
+            </div>
+          `;
+        });
+
+        tabela += `</tbody></table>`;
+        divResultado.innerHTML = tabela + cards;
+
+      } catch (erro) {
+        console.error(erro);
+        divResultado.innerHTML = `<p class='nenhum-resultado'>Erro ao buscar dados. Verifique a conexão.</p>`;
+        document.getElementById("novaBusca").style.display = "block";
+      }
+    }
+
+    function novaBusca() {
+      const campoBusca = document.getElementById("busca");
+      const novaBtn = document.getElementById("novaBusca");
+      document.getElementById("resultado").innerHTML = "";
+      document.getElementById("alertaInfo").style.display = "none";
+      document.getElementById("alertaCritico").style.display = "none";
+      document.getElementById("searchContainer").style.display = "flex";
+      novaBtn.style.display = "none";
+      campoBusca.value = "";
+      campoBusca.focus();
+    }
+  </script>
+</body>
+</html>
