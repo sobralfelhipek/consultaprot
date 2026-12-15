@@ -176,26 +176,6 @@
       width: auto;
     }
 
-    .alerta {
-      padding: 15px;
-      border-radius: 10px;
-      margin-bottom: 20px;
-      font-weight: 500;
-      display: none;
-    }
-
-    .alerta-info {
-      background-color: rgba(255, 255, 255, 0.15);
-      color: #fff;
-      border: 1px solid rgba(255, 230, 200, 0.7);
-    }
-
-    .alerta-critico {
-      background-color: rgba(255, 200, 200, 0.15);
-      color: #fff;
-      border: 1px solid rgba(255, 150, 150, 0.7);
-    }
-
     table {
       width: 100%;
       border-collapse: collapse;
@@ -251,6 +231,45 @@
 
     .btn-pdf-desk:hover {
       background: #fff3cd;
+    }
+
+    .foto-manual-box {
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-foto-manual {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffd700;
+      border: 1px solid rgba(255, 215, 0, 0.45);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .btn-foto-manual:hover {
+      background: rgba(255, 215, 0, 0.22);
+      transform: none;
+    }
+
+    .btn-foto-limpar {
+      background: rgba(220, 38, 38, 0.25);
+      color: #fecaca;
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      font-size: 0.74rem;
+      padding: 3px 7px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .foto-manual-status {
+      font-size: 0.76rem;
+      color: #a7f3d0;
     }
 
     .toggle-franquia-btn {
@@ -770,19 +789,6 @@
       <button type="button" id="novaBusca" onclick="novaBusca()">🔄 Nova busca</button>
     </div>
 
-    <!-- ALERTAS -->
-    <div id="alertaInfo" class="alerta alerta-info">
-      ⚠️ <b>Informativo:</b><br>
-      Não trabalhamos com carro a diesel.
-      <br><br>
-      Em caso de carro reserva, <b>INFORMAR acréscimo de R$20,00</b> na parcela mensal.
-    </div>
-
-    <div id="alertaCritico" class="alerta alerta-critico">
-      🚫 <b>Observação:</b><br>
-      O serviço de rastreamento é incluso para veículos com tabela FIPE acima de 30 mil, mediante análise interna e não deve ser cobrado separadamente.
-    </div>
-
     <!-- RESULTADOS -->
     <div id="resultado"></div>
   </main>
@@ -1013,63 +1019,197 @@
       };
     }
 
-    function criarImagemIlustrativaSVG(tipo, veiculo) {
-      const normalizado = (tipo || "").toString().toLowerCase();
-      const isMoto = normalizado.includes("moto");
-      const rotulo = isMoto ? "MOTOCICLETA • ILUSTRATIVA" : "AUTOMÓVEL • ILUSTRATIVO";
-      const nomeCurto = (veiculo || "Veículo").slice(0, 26).replace(/[<>&"]/g, "");
-
-      const svg = isMoto
-        ? `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180">
-            <rect width="320" height="180" rx="12" fill="#f1f5f9"/>
-            <rect x="0" y="132" width="320" height="48" fill="#e2e8f0"/>
-            <circle cx="84" cy="128" r="26" fill="none" stroke="#1e293b" stroke-width="6"/>
-            <circle cx="236" cy="128" r="26" fill="none" stroke="#1e293b" stroke-width="6"/>
-            <path d="M92 124 L135 88 L188 88 L226 122" fill="none" stroke="#991b1b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M178 88 L202 64 L222 64" fill="none" stroke="#334155" stroke-width="5" stroke-linecap="round"/>
-            <rect x="132" y="76" width="44" height="14" rx="5" fill="#dc2626"/>
-            <text x="160" y="24" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#991b1b">${rotulo}</text>
-            <text x="160" y="166" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#334155">${nomeCurto}</text>
-          </svg>`
-        : `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180">
-            <rect width="320" height="180" rx="12" fill="#f1f5f9"/>
-            <rect x="0" y="132" width="320" height="48" fill="#e2e8f0"/>
-            <path d="M62 122 L76 88 L112 64 L198 64 L234 88 L258 96 L262 122 Z" fill="#991b1b"/>
-            <path d="M116 70 L192 70 L218 88 L92 88 Z" fill="#e2e8f0"/>
-            <circle cx="96" cy="124" r="21" fill="#1e293b"/>
-            <circle cx="96" cy="124" r="10" fill="#cbd5e1"/>
-            <circle cx="224" cy="124" r="21" fill="#1e293b"/>
-            <circle cx="224" cy="124" r="10" fill="#cbd5e1"/>
-            <text x="160" y="24" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#991b1b">${rotulo}</text>
-            <text x="160" y="166" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#334155">${nomeCurto}</text>
-          </svg>`;
-
-      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-    }
+    const fotosManuais = {};
 
     function extrairAnoVeiculo(texto) {
       const match = (texto || "").match(/\b(19\d{2}|20\d{2})\b/);
       return match ? match[1] : "";
     }
 
-    async function buscarFotoVeiculo(item) {
+    function lerArquivoComoDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function atualizarStatusFotoManual(index) {
+      const info = fotosManuais[index];
+      const texto = info ? `✓ ${info.nome || "Foto anexada"}` : "";
+      ["desk", "card"].forEach((sufixo) => {
+        const elStatus = document.getElementById(`foto-status-${sufixo}-${index}`);
+        const elLimpar = document.getElementById(`foto-limpar-${sufixo}-${index}`);
+        if (elStatus) elStatus.textContent = texto;
+        if (elLimpar) elLimpar.style.display = info ? "inline-block" : "none";
+      });
+    }
+
+    function abrirSeletorFoto(index, sufixo) {
+      const input = document.getElementById(`foto-input-${sufixo}-${index}`);
+      if (input) input.click();
+    }
+
+    async function selecionarFotoManual(index, inputEl) {
+      const file = inputEl && inputEl.files && inputEl.files[0];
+      if (!file) return;
+      try {
+        const dataUrl = await lerArquivoComoDataURL(file);
+        fotosManuais[index] = {
+          src: dataUrl,
+          nome: file.name || "Foto manual"
+        };
+        atualizarStatusFotoManual(index);
+      } catch (e) {
+        alert("Não foi possível ler a imagem selecionada.");
+      } finally {
+        inputEl.value = "";
+      }
+    }
+
+    async function colarFotoManual(index, event) {
+      const items = event && event.clipboardData && event.clipboardData.items;
+      if (!items) return;
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type && items[i].type.startsWith("image/")) {
+          const blob = items[i].getAsFile();
+          if (blob) {
+            event.preventDefault();
+            const dataUrl = await lerArquivoComoDataURL(blob);
+            fotosManuais[index] = {
+              src: dataUrl,
+              nome: "Imagem colada"
+            };
+            atualizarStatusFotoManual(index);
+            break;
+          }
+        }
+      }
+    }
+
+    function limparFotoManual(index) {
+      delete fotosManuais[index];
+      atualizarStatusFotoManual(index);
+    }
+
+    function imagemUrlParaBase64(urlImagem) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        const timer = setTimeout(() => resolve(""), 2800);
+
+        img.onload = () => {
+          clearTimeout(timer);
+          try {
+            if (!img.naturalWidth || !img.naturalHeight) {
+              resolve("");
+              return;
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = img.naturalWidth;
+            canvas.height = img.naturalHeight;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0);
+            resolve(canvas.toDataURL("image/jpeg", 0.9));
+          } catch (e) {
+            resolve("");
+          }
+        };
+
+        img.onerror = () => {
+          clearTimeout(timer);
+          resolve("");
+        };
+
+        img.src = urlImagem;
+      });
+    }
+
+    async function buscarFotoWikimediaPorConsulta(consulta) {
+      if (!consulta) return "";
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 3000);
+        const endpoint =
+          "https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*" +
+          "&generator=search&gsrnamespace=6&gsrlimit=6&gsrsearch=" +
+          encodeURIComponent(consulta) +
+          "&prop=imageinfo&iiprop=url|mime&iiurlwidth=480";
+
+        const resp = await fetch(endpoint, { signal: controller.signal });
+        clearTimeout(timer);
+        if (!resp.ok) return "";
+
+        const data = await resp.json();
+        const pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
+
+        for (const page of pages) {
+          const titulo = (page.title || "").toLowerCase();
+          if (titulo.endsWith(".svg") || titulo.includes("logo") || titulo.includes("icon") || titulo.includes("flag")) {
+            continue;
+          }
+          const info = page.imageinfo && page.imageinfo[0];
+          if (!info) continue;
+          const mime = (info.mime || "").toLowerCase();
+          if (mime.includes("svg")) continue;
+          const candidateUrl = info.thumburl || info.url || "";
+          if (!candidateUrl) continue;
+
+          const base64 = await imagemUrlParaBase64(candidateUrl);
+          if (base64) return base64;
+        }
+      } catch (e) {
+        // Ignora erro de rede e tenta próxima consulta
+      }
+      return "";
+    }
+
+    async function buscarFotoVeiculo(item, index = null) {
+      if (index !== null && fotosManuais[index] && fotosManuais[index].src) {
+        return {
+          src: fotosManuais[index].src,
+          legenda: `Foto anexada: ${fotosManuais[index].nome || "Veículo"}`
+        };
+      }
+
       const anoExtraido = extrairAnoVeiculo(item.veiculo) || extrairAnoVeiculo(item.ano) || "";
-      const termoBase = (item.veiculo || "")
+      const modeloBase = (item.veiculo || "")
         .replace(/\b(19|20)\d{2}(\/(19|20)\d{2})?\b/g, "")
         .replace(/\b(1\.0|1\.3|1\.4|1\.5|1\.6|1\.8|2\.0|16v|8v|flex|aut\.?|mec\.?|cd|cvt|tsi|tdi)\b/gi, "")
         .trim();
 
-      const modeloLimpo = `${item.marca || ""} ${termoBase}`.trim();
-      const legendaBase = anoExtraido
-        ? `Ilustrativo: ${modeloLimpo || item.veiculo} (${anoExtraido})`
-        : `Ilustrativo: ${modeloLimpo || item.veiculo || "Veículo"}`;
+      const marca = (item.marca || "").trim();
+      const tentativas = [];
 
-      // Como o catálogo genérico da Wikipedia não garante o ano/geração exata do veículo cotado
-      // (evitando exibir, por exemplo, foto de um modelo mais novo para um ano diferente),
-      // usamos ilustração padronizada correspondente à modalidade (carro ou moto) e ao ano/modelo.
+      if (marca && modeloBase && anoExtraido) {
+        tentativas.push(`${marca} ${modeloBase} ${anoExtraido}`);
+      }
+      if (modeloBase && anoExtraido) {
+        tentativas.push(`${modeloBase} ${anoExtraido}`);
+      }
+      if (marca && modeloBase) {
+        tentativas.push(`${marca} ${modeloBase}`);
+      }
+      if (modeloBase) {
+        tentativas.push(modeloBase);
+      }
+
+      for (const consulta of tentativas) {
+        const fotoBase64 = await buscarFotoWikimediaPorConsulta(consulta);
+        if (fotoBase64) {
+          return {
+            src: fotoBase64,
+            legenda: consulta
+          };
+        }
+      }
+
       return {
-        src: criarImagemIlustrativaSVG(item.tipo, `${item.veiculo || "Veículo"} ${anoExtraido}`.trim()),
-        legenda: legendaBase
+        src: "",
+        legenda: `Sem foto encontrada para ${[marca, modeloBase || item.veiculo, anoExtraido].filter(Boolean).join(" ")}`
       };
     }
 
@@ -1347,11 +1487,17 @@
       document.getElementById("pdf-marca").textContent = item.marca || "-";
       document.getElementById("pdf-tipo").textContent = item.tipo || "-";
 
-      const fotoInfo = await buscarFotoVeiculo(item);
+      const fotoInfo = await buscarFotoVeiculo(item, index);
       const elFoto = document.getElementById("pdf-veiculo-foto");
       const elLegenda = document.getElementById("pdf-veiculo-foto-legenda");
       if (elFoto) {
-        elFoto.src = fotoInfo.src;
+        if (fotoInfo.src) {
+          elFoto.style.display = "block";
+          elFoto.src = fotoInfo.src;
+        } else {
+          elFoto.removeAttribute("src");
+          elFoto.style.display = "none";
+        }
       }
       if (elLegenda) {
         elLegenda.textContent = fotoInfo.legenda;
@@ -1476,14 +1622,10 @@
       const termoRaw = campoBusca.value || "";
       const termo = termoRaw.trim().replace(/\s+/g, " ");
       const divResultado = document.getElementById("resultado");
-      const alertaInfo = document.getElementById("alertaInfo");
-      const alertaCritico = document.getElementById("alertaCritico");
       const novaBuscaBtn = document.getElementById("novaBusca");
       const searchContainer = document.getElementById("searchContainer");
 
       divResultado.innerHTML = "";
-      alertaInfo.style.display = "none";
-      alertaCritico.style.display = "none";
       novaBuscaBtn.style.display = "none";
 
       if (!termo) {
@@ -1507,9 +1649,8 @@
         }
 
         listaVeiculos = data;
+        Object.keys(fotosManuais).forEach((k) => delete fotosManuais[k]);
 
-        alertaInfo.style.display = "block";
-        alertaCritico.style.display = "block";
         novaBuscaBtn.style.display = "block";
         searchContainer.style.display = "none";
 
@@ -1549,6 +1690,12 @@
                          placeholder="Nome do cliente"
                          oninput="sincronizarCliente(${idx}, 'desk')"
                          style="width:165px; max-width:100%; padding:6px 8px; border-radius:6px; border:none; box-sizing:border-box;">
+                </div>
+                <div class="foto-manual-box" onpaste="colarFotoManual(${idx}, event)">
+                  <input type="file" id="foto-input-desk-${idx}" accept="image/*" style="display:none;" onchange="selecionarFotoManual(${idx}, this)">
+                  <button type="button" class="btn-foto-manual" title="Anexar ou colar (Ctrl+V) foto do veículo" onclick="abrirSeletorFoto(${idx}, 'desk')">📷 Foto</button>
+                  <button type="button" id="foto-limpar-desk-${idx}" class="btn-foto-limpar" style="display:none;" onclick="limparFotoManual(${idx})">✕</button>
+                  <span id="foto-status-desk-${idx}" class="foto-manual-status"></span>
                 </div>
               </td>
               <td id="mens-desk-${idx}">R$ ${formatarValor(mensalidade)}</td>
@@ -1601,6 +1748,13 @@
                        style="width:100%; padding:6px 8px; border-radius:6px; border:none; margin-top:6px; box-sizing:border-box;">
               </div>
 
+              <div class="foto-manual-box" style="margin:10px 0;" onpaste="colarFotoManual(${idx}, event)">
+                <input type="file" id="foto-input-card-${idx}" accept="image/*" style="display:none;" onchange="selecionarFotoManual(${idx}, this)">
+                <button type="button" class="btn-foto-manual" onclick="abrirSeletorFoto(${idx}, 'card')">📷 Anexar / Colar Foto</button>
+                <button type="button" id="foto-limpar-card-${idx}" class="btn-foto-limpar" style="display:none;" onclick="limparFotoManual(${idx})">✕ Remover</button>
+                <span id="foto-status-card-${idx}" class="foto-manual-status"></span>
+              </div>
+
               <div style="margin:10px 0; padding:8px; background:rgba(255,255,255,0.06); border-radius:8px;">
                 <label class="check-opcao">
                   <input type="checkbox" id="reserva-card-${idx}" onchange="alternarCarroReserva(${idx}, 'card')">
@@ -1646,8 +1800,6 @@
       const campoBusca = document.getElementById("busca");
       const novaBtn = document.getElementById("novaBusca");
       document.getElementById("resultado").innerHTML = "";
-      document.getElementById("alertaInfo").style.display = "none";
-      document.getElementById("alertaCritico").style.display = "none";
       document.getElementById("searchContainer").style.display = "flex";
       novaBtn.style.display = "none";
       campoBusca.value = "";
