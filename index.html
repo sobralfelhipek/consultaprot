@@ -314,77 +314,95 @@
       margin-top: 30px;
     }
 
-    /* ======= TEMPLATE DE COTAÇÃO PARA PDF (ALTO PADRÃO) ======= */
+    /* ======= TEMPLATE DE COTAÇÃO PARA PDF (ALTO PADRÃO / INÍCIO NO TOPO A4) ======= */
     #pdf-container {
-      display: none;
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 210mm;
+      background: #ffffff;
+      z-index: -1;
+      opacity: 0;
+      pointer-events: none;
     }
 
     #cotacao-pdf {
       font-family: "Segoe UI", Arial, sans-serif;
       color: #1e293b;
       background: #ffffff;
-      padding: 24px 28px;
-      max-width: 760px;
-      margin: 0 auto;
+      padding: 0 4px;
+      width: 100%;
+      margin: 0;
       box-sizing: border-box;
     }
 
     .pdf-header {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
       border-bottom: 3px solid #b91c1c;
-      padding-bottom: 14px;
-      margin-bottom: 18px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      gap: 12px;
     }
 
     .pdf-brand {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 10px;
     }
 
     .pdf-brand img {
-      max-height: 50px;
+      max-height: 40px;
       width: auto;
     }
 
     .pdf-titulo {
       margin: 0;
-      font-size: 19px;
+      font-size: 17px;
       font-weight: 800;
       color: #0f172a;
       letter-spacing: 0.3px;
+      line-height: 1.15;
     }
 
     .pdf-subtitulo {
-      margin: 3px 0 0;
-      font-size: 12px;
+      margin: 2px 0 0;
+      font-size: 11px;
       color: #64748b;
+      line-height: 1.3;
+    }
+
+    .pdf-consultor-topo {
+      margin-top: 5px;
+      font-size: 11.5px;
+      color: #0f172a;
+      line-height: 1.35;
     }
 
     .pdf-meta {
       text-align: right;
-      font-size: 11.5px;
+      font-size: 11px;
       color: #334155;
-      line-height: 1.5;
+      line-height: 1.45;
+      white-space: nowrap;
     }
 
     .pdf-secao-titulo {
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.7px;
       color: #991b1b;
-      margin: 0 0 8px;
+      margin: 0 0 6px;
       page-break-after: avoid;
     }
 
     .pdf-tabela {
       width: 100%;
       border-collapse: collapse;
-      margin-bottom: 18px;
-      font-size: 13px;
+      margin-bottom: 12px;
+      font-size: 12px;
       color: #1e293b;
       page-break-inside: avoid;
     }
@@ -393,7 +411,7 @@
       background: #ffffff;
       color: #1e293b;
       text-align: left;
-      padding: 8px 11px;
+      padding: 6px 9px;
       border: 1px solid #e2e8f0;
     }
 
@@ -401,13 +419,13 @@
       background: #f8fafc;
       font-weight: 600;
       color: #475569;
-      width: 20%;
+      width: 18%;
     }
 
     .pdf-cards-grid {
       display: flex;
-      gap: 12px;
-      margin-bottom: 18px;
+      gap: 10px;
+      margin-bottom: 12px;
       page-break-inside: avoid;
     }
 
@@ -415,8 +433,8 @@
       flex: 1;
       border: 1px solid #cbd5e1;
       border-top: 4px solid #b91c1c;
-      border-radius: 8px;
-      padding: 12px;
+      border-radius: 7px;
+      padding: 9px 11px;
       background: #f8fafc;
     }
 
@@ -427,7 +445,7 @@
     }
 
     .pdf-card-label {
-      font-size: 10.5px;
+      font-size: 10px;
       text-transform: uppercase;
       letter-spacing: 0.5px;
       color: #64748b;
@@ -435,49 +453,49 @@
     }
 
     .pdf-card-valor {
-      font-size: 17px;
+      font-size: 15.5px;
       font-weight: 800;
       color: #0f172a;
-      margin-top: 5px;
-    }
-
-    .pdf-card-nota {
-      font-size: 11px;
-      color: #64748b;
       margin-top: 3px;
     }
 
+    .pdf-card-nota {
+      font-size: 10.5px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
     .pdf-lista {
-      margin: 0 0 18px;
-      padding: 11px 16px 11px 30px;
+      margin: 0 0 12px;
+      padding: 8px 14px 8px 26px;
       background: #f8fafc;
       border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      font-size: 12.5px;
-      line-height: 1.55;
+      border-radius: 7px;
+      font-size: 11.5px;
+      line-height: 1.45;
       color: #1e293b;
       page-break-inside: avoid;
     }
 
     .pdf-coberturas-box {
-      margin: 0 0 18px;
-      padding: 12px 16px;
+      margin: 0 0 12px;
+      padding: 9px 14px;
       background: #fffafa;
       border: 1px solid #fecaca;
-      border-radius: 8px;
+      border-radius: 7px;
       page-break-inside: avoid;
     }
 
     .pdf-coberturas-lista {
-      margin: 6px 0 0;
-      padding-left: 20px;
-      font-size: 12px;
-      line-height: 1.52;
+      margin: 4px 0 0;
+      padding-left: 18px;
+      font-size: 11px;
+      line-height: 1.42;
       color: #1e293b;
     }
 
     .pdf-coberturas-lista li {
-      margin-bottom: 3px;
+      margin-bottom: 2px;
     }
 
     .pdf-observacao {
@@ -485,19 +503,19 @@
       border: 1px solid #fde68a;
       border-left: 4px solid #d97706;
       border-radius: 6px;
-      padding: 10px 14px;
-      font-size: 11.5px;
+      padding: 8px 12px;
+      font-size: 11px;
       color: #78350f;
-      margin-bottom: 16px;
+      margin-bottom: 10px;
       page-break-inside: avoid;
     }
 
     .pdf-consultor-card {
       background: #0f172a;
       color: #ffffff;
-      border-radius: 8px;
-      padding: 12px 16px;
-      margin-bottom: 12px;
+      border-radius: 7px;
+      padding: 9px 14px;
+      margin-bottom: 8px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -506,19 +524,19 @@
     }
 
     .pdf-consultor-nome {
-      font-size: 13.5px;
+      font-size: 12.5px;
       font-weight: 700;
       color: #facc15;
     }
 
     .pdf-consultor-sub {
-      font-size: 11px;
+      font-size: 10.5px;
       color: #cbd5e1;
-      margin-top: 2px;
+      margin-top: 1px;
     }
 
     .pdf-consultor-tel {
-      font-size: 13.5px;
+      font-size: 12.5px;
       font-weight: 700;
       color: #ffffff;
       text-align: right;
@@ -526,8 +544,8 @@
 
     .pdf-footer {
       border-top: 1px solid #e2e8f0;
-      padding-top: 10px;
-      font-size: 11px;
+      padding-top: 8px;
+      font-size: 10.5px;
       color: #64748b;
       display: flex;
       justify-content: space-between;
@@ -595,8 +613,8 @@
     <div id="resultado"></div>
   </main>
 
-  <!-- TEMPLATE OCULTO PARA GERAÇÃO DE PDF -->
-  <div id="pdf-container">
+  <!-- TEMPLATE PARA GERAÇÃO DE PDF (POSICIONADO NO TOPO A4) -->
+  <div id="pdf-container" aria-hidden="true">
     <div id="cotacao-pdf">
       <div class="pdf-header">
         <div class="pdf-brand">
@@ -604,6 +622,7 @@
           <div>
             <h2 class="pdf-titulo">PROPOSTA DE PROTEÇÃO VEICULAR</h2>
             <p class="pdf-subtitulo">Protercar • Plano Cobertura Total</p>
+            <div class="pdf-consultor-topo" id="pdf-consultor-topo"></div>
           </div>
         </div>
         <div class="pdf-meta">
@@ -685,7 +704,6 @@
     const url = "https://script.google.com/macros/s/AKfycbx6-E2cwgXp5LQPkPihfPD_LptCLL_-HUSdgiPbcZnwa0LUYvCCzqk6DTIbnKhxyUUa/exec?busca=";
     let listaVeiculos = [];
 
-    // Carrega nome e telefone do consultor salvos no dispositivo
     function carregarDadosConsultor() {
       try {
         const nomeSalvo = localStorage.getItem("protercar_consultor_nome") || "";
@@ -982,32 +1000,55 @@
         franquiaFormatada
       } = dados;
 
-      let msg = `${icone}\n${item.veiculo}`;
+      let msg = `${icone}
+${item.veiculo}`;
       if (nomeCliente) {
-        msg += `\n*CLIENTE:* ${nomeCliente}`;
+        msg += `
+*CLIENTE:* ${nomeCliente}`;
       }
-      msg += `\n---------------------\n`;
+      msg += `
+---------------------
+`;
 
       if (temAdesao) {
-        msg += `*ADESÃO*\n- no ato da contratação\n💵 ${adesaoFormatada}\n---------------------\n`;
+        msg += `*ADESÃO*
+- no ato da contratação
+💵 ${adesaoFormatada}
+---------------------
+`;
       }
 
-      msg += `*MENSALIDADE*\n- após 30 dias da contratação\n💵 ${mensalidadeFormatada}`;
+      msg += `*MENSALIDADE*
+- após 30 dias da contratação
+💵 ${mensalidadeFormatada}`;
       if (comReserva) {
-        msg += `\n_(Carro Reserva incluso)_`;
+        msg += `
+_(Carro Reserva incluso)_`;
       }
-      msg += `\n---------------------\n`;
+      msg += `
+---------------------
+`;
 
       if (enviarFranquia) {
-        msg += `*FRANQUIA*\n🛡️ ${franquiaFormatada}\n---------------------\n`;
+        msg += `*FRANQUIA*
+🛡️ ${franquiaFormatada}
+---------------------
+`;
       }
 
-      msg += `*FABRICANTE:* ${item.marca}\n*TIPO:* ${item.tipo}\n---------------------\nConsulta realizada no dia:\n${dataHora}`;
+      msg += `*FABRICANTE:* ${item.marca}
+*TIPO:* ${item.tipo}
+---------------------
+Consulta realizada no dia:
+${dataHora}`;
 
       if (consultor.nome || consultor.telefone) {
-        msg += `\n---------------------\n*CONSULTOR:* ${consultor.nome || "Consultor de Vendas"}`;
+        msg += `
+---------------------
+*CONSULTOR:* ${consultor.nome || "Consultor de Vendas"}`;
         if (consultor.telefone) {
-          msg += `\n📞 ${consultor.telefone}`;
+          msg += `
+📞 ${consultor.telefone}`;
         }
       }
 
@@ -1032,6 +1073,16 @@
         franquiaFormatada,
         preferencias
       } = dados;
+
+      const textoConsultorTopo = [];
+      if (consultor.nome) textoConsultorTopo.push(`<strong>Consultor:</strong> ${consultor.nome}`);
+      if (consultor.telefone) textoConsultorTopo.push(`<strong>Telefone:</strong> ${consultor.telefone}`);
+      const elConsultorTopo = document.getElementById("pdf-consultor-topo");
+      if (elConsultorTopo) {
+        elConsultorTopo.innerHTML = textoConsultorTopo.length > 0
+          ? textoConsultorTopo.join(" • ")
+          : "<strong>Consultor de Vendas</strong>";
+      }
 
       document.getElementById("pdf-datahora").textContent = dataHora;
       document.getElementById("pdf-cliente").textContent = nomeCliente || "Não informado";
@@ -1082,7 +1133,6 @@
         listaCob.appendChild(li);
       });
 
-      // Preenche os dados do consultor no rodapé destacado do PDF
       const elConsultorNome = document.getElementById("pdf-consultor-nome");
       const elConsultorTel = document.getElementById("pdf-consultor-tel");
       elConsultorNome.textContent = consultor.nome
@@ -1101,7 +1151,7 @@
 
       const nomeLimpo = baseNome
         .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[̀-ͯ]/g, "")
         .replace(/[^a-zA-Z0-9_-]+/g, "_")
         .replace(/^_|_$/g, "");
 
@@ -1113,20 +1163,29 @@
         botao.innerHTML = "⏳ Gerando...";
       }
 
-      container.style.display = "block";
+      container.style.opacity = "1";
+      container.style.zIndex = "9999";
 
       html2pdf()
         .set({
-          margin: [8, 8, 8, 8],
+          margin: [6, 7, 6, 7],
           filename: nomeArquivo,
           image: { type: "jpeg", quality: 0.98 },
-          html2canvas: { scale: 2, useCORS: true, logging: false },
+          html2canvas: {
+            scale: 2,
+            useCORS: true,
+            logging: false,
+            scrollX: 0,
+            scrollY: 0,
+            windowWidth: 794
+          },
           jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
         })
         .from(elemento)
         .save()
         .then(() => {
-          container.style.display = "none";
+          container.style.opacity = "0";
+          container.style.zIndex = "-1";
           if (botao) {
             botao.disabled = false;
             botao.innerHTML = textoOriginal;
@@ -1134,7 +1193,8 @@
         })
         .catch((err) => {
           console.error("Erro ao gerar PDF:", err);
-          container.style.display = "none";
+          container.style.opacity = "0";
+          container.style.zIndex = "-1";
           if (botao) {
             botao.disabled = false;
             botao.innerHTML = textoOriginal;
