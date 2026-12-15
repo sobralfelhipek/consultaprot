@@ -6,45 +6,32 @@
   <title>Consulta de Veículos</title>
   <style>
     /* ======= MARCA D'ÁGUA EM PADRÃO ======= */
-    .watermark-pattern {
-      position: fixed;
-      inset: 0;
-      background-image: url("PR23CINZA.png");
-      background-repeat: repeat;
-      background-size: 360px;
-      opacity: 0.9;
-      pointer-events: none;
-      z-index: 0;
-      mix-blend-mode: lighten;
-    }
+.watermark-pattern {
+  position: fixed;
+  inset: 0;
+  background-image: url("PR23CINZA.png");
+  background-repeat: repeat;
+  background-size: 360px; /* tamanho base da logo */
+  opacity: 0.9; /* 90% de transparência */
+  pointer-events: none;
+  z-index: 0;
 
-    @media (min-width: 600px) {
-      .watermark-pattern {
-        background-size: 220px;
-      }
-    }
+  /* fica atrás de tudo */
+  mix-blend-mode: lighten;
+}
 
-    @media (min-width: 1000px) {
-      .watermark-pattern {
-        background-size: 300px;
-      }
-    }
+/* tamanhos variados no pattern */
+@media (min-width: 600px) {
+  .watermark-pattern {
+    background-size: 220px;
+  }
+}
 
-    /* ======= ANIMAÇÃO LOADER ======= */
-    @keyframes spin {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-    }
-
-    .loader-spinner {
-      display: inline-block;
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      border: 4px solid rgba(255, 255, 255, 0.2);
-      border-top-color: #ffd54a;
-      animation: spin 0.9s linear infinite;
-    }
+@media (min-width: 1000px) {
+  .watermark-pattern {
+    background-size: 300px;
+  }
+}
 
     /* ======= ESTILO GERAL ======= */
     body {
@@ -59,8 +46,6 @@
     }
 
     header {
-      position: relative;
-      z-index: 1;
       background: linear-gradient(to bottom, #ffffff 0%, #ffdddd 100%);
       text-align: center;
       padding: 30px 10px 15px;
@@ -73,18 +58,14 @@
     }
 
     main {
-      position: relative;
-      z-index: 1;
       flex: 1;
-      width: 92%;
-      max-width: 1020px;
+      max-width: 900px;
       margin: 30px auto;
-      background: rgba(0, 0, 0, 0.45);
-      backdrop-filter: blur(8px);
+      background: rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(6px);
       padding: 30px;
       border-radius: 14px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-      box-sizing: border-box;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
     }
 
     h1 {
@@ -126,45 +107,39 @@
       display: none;
       background-color: #ffaa00;
       color: #000;
-      font-weight: 600;
-      margin-top: 10px;
-      margin-bottom: 15px;
+      margin-top: 15px;
       width: auto;
     }
 
-    /* ALERTAS COM MELHOR CONTRASTE */
     .alerta {
       padding: 15px;
       border-radius: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 20px;
       font-weight: 500;
       display: none;
-      line-height: 1.45;
     }
 
     .alerta-info {
-      background-color: rgba(255, 215, 0, 0.18);
-      color: #fff;
-      border: 1px solid rgba(255, 215, 0, 0.6);
+      background-color: rgba(255, 255, 255, 0.15);
+      color: #000;
+      border: 1px solid rgba(255, 230, 200, 0.7);
     }
 
     .alerta-critico {
-      background-color: rgba(0, 0, 0, 0.45);
-      color: #ffdddd;
-      border: 1px solid rgba(255, 120, 120, 0.6);
+      background-color: rgba(255, 200, 200, 0.15);
+      color: #000;
+      border: 1px solid rgba(255, 150, 150, 0.7);
     }
 
-    /* TABELA DESKTOP */
     table {
       width: 100%;
       border-collapse: collapse;
       margin-top: 20px;
       color: #fff;
-      font-size: 0.95rem;
     }
 
     th, td {
-      padding: 10px 8px;
+      padding: 10px;
       text-align: center;
       border-bottom: 1px solid rgba(255, 255, 255, 0.12);
       vertical-align: middle;
@@ -172,142 +147,57 @@
 
     td:first-child, th:first-child {
       text-align: left;
-      padding-left: 14px;
+      padding-left: 20px;
     }
 
     th {
-      background-color: rgba(255, 0, 0, 0.8);
+      background-color: rgba(255, 0, 0, 0.75);
       color: #fff;
-      font-size: 0.85rem;
-      letter-spacing: 0.5px;
     }
 
     td {
-      background-color: rgba(255, 255, 255, 0.04);
+      background-color: rgba(255, 255, 255, 0.03);
     }
 
     .share-icon-btn {
       background: transparent;
       border: none;
+      font-size: 20px;
       cursor: pointer;
-      padding: 6px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      padding: 6px 8px;
     }
 
     .toggle-franquia-btn {
       background: transparent;
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255,255,255,0.12);
       color: #ffd700;
-      padding: 4px 8px;
+      padding: 6px 8px;
       border-radius: 6px;
       cursor: pointer;
-      font-size: 0.8rem;
-      margin-left: 4px;
     }
 
-    /* CHECKBOXES CUSTOMIZADOS */
-    .check-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-      user-select: none;
-      font-size: 0.88rem;
-      color: #fff;
-    }
-
-    .check-label input[type="checkbox"] {
-      width: 17px;
-      height: 17px;
-      accent-color: #ffd700;
-      cursor: pointer;
-    }
-
-    .badge-reserva {
-      display: inline-block;
-      background: #ffd700;
-      color: #000;
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 4px;
-      margin-top: 3px;
-    }
-
-    /* CARDS MOBILE */
+    /* Cards mobile */
     .card {
       display: none;
-      background: rgba(0, 0, 0, 0.55);
-      padding: 16px;
+      background: rgba(0,0,0,0.45);
+      padding: 14px;
       border-radius: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255,255,255,0.06);
     }
 
-    .card .card-title {
-      font-weight: 700;
-      font-size: 1.15rem;
-      color: #ffd700;
-      margin-bottom: 10px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-      padding-bottom: 6px;
-    }
+    .card .card-title { font-weight: 700; color: #ffd700; margin-bottom: 8px; }
+    .card p { margin: 6px 0; }
 
-    .card p { margin: 7px 0; }
+    .card .btn-row { display:flex; gap:8px; margin-top:10px; align-items:center; }
+    .card .btn-row button { padding:8px 10px; border-radius:8px; font-weight:600; }
+    .card .btn-whatsapp { background:#25D366; color:#fff; border:none; }
+    .card .btn-toggle { background:transparent; border:1px solid rgba(255,255,255,0.08); color:#ffd700; }
 
-    .card .opcoes-box {
-      background: rgba(255, 255, 255, 0.06);
-      padding: 10px;
-      border-radius: 8px;
-      margin: 12px 0;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .card .btn-row {
-      display: flex;
-      gap: 10px;
-      margin-top: 12px;
-      align-items: center;
-    }
-
-    .card .btn-row button {
-      padding: 10px 14px;
-      border-radius: 8px;
-      font-weight: 600;
-    }
-
-    .card .btn-whatsapp {
-      background: #25D366;
-      color: #fff;
-      border: none;
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-
-    .card .btn-toggle {
-      background: transparent;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      color: #ffd700;
-    }
-
-    .nenhum-resultado {
-      text-align: center;
-      color: #ffdd55;
-      margin-top: 20px;
-      font-style: italic;
-    }
+    .nenhum-resultado { text-align:center; color:#ffdd55; margin-top:20px; font-style:italic; }
 
     footer {
-      position: relative;
-      z-index: 1;
       text-align: center;
       color: #ffdd55;
       padding: 20px 10px;
@@ -317,9 +207,8 @@
       margin-top: 30px;
     }
 
-    /* COMPORTAMENTO RESPONSIVO MOBILE */
-    @media (max-width: 820px) {
-      main { padding: 18px; }
+    /* MOBILE RESPONSIVE BEHAVIOR */
+    @media (max-width: 768px) {
       table { display: none; }
       .card { display: block; }
       .search-row { flex-direction: column; }
@@ -351,8 +240,10 @@
     <!-- ALERTAS -->
     <div id="alertaInfo" class="alerta alerta-info">
       ⚠️ <b>Informativo:</b><br>
-      Não trabalhamos com carro a diesel.<br><br>
-      Em caso de carro reserva, <b>INFORMAR acréscimo de R$ 20,00</b> na parcela mensal (marque a opção abaixo para somar automaticamente).
+      Não trabalhamos com carro a diesel.
+        <br>
+        <br>
+      Em caso de carro reserva, <b>INFORMAR acréscimo de R$20,00</b> na parcela mensal.
     </div>
 
     <div id="alertaCritico" class="alerta alerta-critico">
@@ -371,82 +262,22 @@
 
   <script>
     const url = "https://script.google.com/macros/s/AKfycbxzsQWW99_JoAHoxiRm3uQXcOJ7tk8g1ueij2LUBEM2eXQdmrSf0a2Tp9IfadgH7_4E/exec?busca=";
-    let resultadosAtuais = []; // Armazena os dados da busca com segurança
-
-    // Permite buscar ao pressionar ENTER no campo de texto
-    document.getElementById("busca").addEventListener("keypress", function(event) {
-      if (event.key === "Enter") {
-        event.preventDefault();
-        buscar();
-      }
-    });
-
-    function parseNumero(valor) {
-      if (valor === null || valor === undefined || valor === "") return 0;
-      const limpo = String(valor).replace(/[^\d,.-]/g, "").replace(",", ".");
-      const n = Number(limpo);
-      return isNaN(n) ? 0 : n;
-    }
 
     function formatarValor(valor) {
       if (valor === null || valor === undefined || valor === "") return "";
-      const n = parseNumero(valor);
-      if (n === 0 && String(valor).trim() !== "0") return valor;
+      const n = Number(String(valor).replace(/[^\d,-\.]/g, "").replace(",", "."));
+      if (isNaN(n)) return valor;
       return n.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
-    // Atualiza o valor exibido na tela quando marca/desmarca Carro Reserva (+ R$ 20,00)
-    function atualizarMensalidade(index, origem) {
-      const item = resultadosAtuais[index];
-      if (!item) return;
-
-      const chkDesk = document.getElementById(`reserva-desk-${index}`);
-      const chkCard = document.getElementById(`reserva-card-${index}`);
-
-      // Sincroniza os checkboxes desktop e mobile
-      let ativo = false;
-      if (origem === "desk" && chkDesk) {
-        ativo = chkDesk.checked;
-        if (chkCard) chkCard.checked = ativo;
-      } else if (origem === "card" && chkCard) {
-        ativo = chkCard.checked;
-        if (chkDesk) chkDesk.checked = ativo;
-      }
-
-      const valorBase = parseNumero(item.mensalidade);
-      const valorFinal = ativo ? valorBase + 20 : valorBase;
-      const textoFormatado = `R$ ${formatarValor(valorFinal)}`;
-      const tagReserva = ativo ? `<br><span class="badge-reserva">+ Carro Reserva</span>` : "";
-
-      const elMensDesk = document.getElementById(`mens-desk-${index}`);
-      const elMensCard = document.getElementById(`mens-card-${index}`);
-
-      if (elMensDesk) elMensDesk.innerHTML = textoFormatado + tagReserva;
-      if (elMensCard) elMensCard.innerHTML = textoFormatado + (ativo ? ` <span class="badge-reserva">+ Carro Reserva</span>` : "");
-    }
-
-    // Sincroniza checkbox de franquia entre desktop e mobile
-    function sincronizarFranquia(index, origem) {
-      const chkDesk = document.getElementById(`enviar-franq-desk-${index}`);
-      const chkCard = document.getElementById(`enviar-franq-card-${index}`);
-
-      if (origem === "desk" && chkDesk && chkCard) {
-        chkCard.checked = chkDesk.checked;
-      } else if (origem === "card" && chkCard && chkDesk) {
-        chkDesk.checked = chkCard.checked;
-      }
-    }
-
-    // Mostrar/Ocultar franquia na tela
+    // Toggle franquia tanto em desktop (fdesk-INDEX) quanto em mobile (franquia-INDEX)
     function toggleFranquia(index) {
       const elDesk = document.getElementById(`fdesk-${index}`);
       const elCard = document.getElementById(`franquia-${index}`);
       const btnDesk = document.getElementById(`toggle-desk-${index}`);
       const btnCard = document.getElementById(`toggle-card-${index}`);
 
-      const currentlyHidden =
-        (elCard && elCard.dataset.visible === "false") ||
-        (elDesk && elDesk.dataset.visible === "false");
+      const currentlyHidden = (elCard && elCard.dataset && elCard.dataset.visible === "false") || (elDesk && elDesk.dataset && elDesk.dataset.visible === "false");
 
       if (elDesk) {
         if (currentlyHidden) {
@@ -473,77 +304,68 @@
       }
     }
 
-    // Monta e abre a mensagem no WhatsApp
-    function compartilharWhatsApp(index, botao = null) {
-      const item = resultadosAtuais[index];
-      if (!item) return;
+function compartilharWhatsApp(item, botao = null) {
+  const tipo = (item.tipo || "").toString().toLowerCase();
+  const icone = tipo === "carro" ? "🚗" : tipo === "moto" ? "🏍️" : "";
 
-      const tipo = (item.tipo || "").toString().toLowerCase();
-      const icone = tipo === "carro" ? "🚗" : tipo === "moto" ? "🏍️" : "";
+  let valorPersonalizado = "";
 
-      let valorPersonalizado = "";
-
-      if (botao) {
-        const card = botao.closest(".card");
-        if (card) {
-          const inputValor = card.querySelector(".valor-input");
-          if (inputValor && inputValor.value.trim() !== "") {
-            valorPersonalizado = inputValor.value.trim();
-          }
-        }
-
-        const row = botao.closest("tr");
-        if (row) {
-          const inputDesktop = row.querySelector(".valor-input-desktop");
-          if (inputDesktop && inputDesktop.value.trim() !== "") {
-            valorPersonalizado = inputDesktop.value.trim();
-          }
-        }
+  // → VERIFICA SE O BOTÃO É DO CARD (MOBILE)
+  if (botao) {
+    const card = botao.closest(".card");
+    if (card) {
+      const inputValor = card.querySelector(".valor-input");
+      if (inputValor && inputValor.value.trim() !== "") {
+        valorPersonalizado = inputValor.value.trim();
       }
-
-      // Verifica se Carro Reserva está marcado
-      const chkReserva = document.getElementById(`reserva-desk-${index}`) || document.getElementById(`reserva-card-${index}`);
-      const comCarroReserva = chkReserva ? chkReserva.checked : false;
-
-      // Verifica se Enviar Franquia está marcado
-      const chkFranquia = document.getElementById(`enviar-franq-desk-${index}`) || document.getElementById(`enviar-franq-card-${index}`);
-      const enviarFranquia = chkFranquia ? chkFranquia.checked : false;
-
-      // Calcula mensalidade final
-      const mensalidadeBase = parseNumero(item.mensalidade);
-      const mensalidadeFinal = comCarroReserva ? mensalidadeBase + 20 : mensalidadeBase;
-
-      // Data/hora atual
-      const agora = new Date();
-      const dia = String(agora.getDate()).padStart(2, "0");
-      const mes = String(agora.getMonth() + 1).padStart(2, "0");
-      const ano = agora.getFullYear();
-      const hora = String(agora.getHours()).padStart(2, "0");
-      const min = String(agora.getMinutes()).padStart(2, "0");
-      const dataHora = `${dia}/${mes}/${ano} - ${hora}:${min}`;
-
-      let msg = `${icone} *${item.veiculo}*\n---------------------\n`;
-
-      if (valorPersonalizado !== "") {
-        msg += `*ADESÃO*\n- no ato da contratação\n💵 R$ ${formatarValor(valorPersonalizado)}\n---------------------\n`;
-      }
-
-      msg += `*MENSALIDADE*\n- após 30 dias da contratação\n💵 R$ ${formatarValor(mensalidadeFinal)}`;
-      if (comCarroReserva) {
-        msg += `\n_(Carro Reserva incluso)_`;
-      }
-      msg += `\n---------------------\n`;
-
-      if (enviarFranquia && item.franquia) {
-        msg += `*FRANQUIA (Cota de Participação)*\n🛡️ R$ ${formatarValor(item.franquia)}\n---------------------\n`;
-      }
-
-      msg += `*FABRICANTE:* ${item.marca}\n*TIPO:* ${item.tipo}\n---------------------\nConsulta realizada no dia:\n${dataHora}`;
-
-      const link = "https://wa.me/?text=" + encodeURIComponent(msg);
-      window.open(link, "_blank");
     }
 
+    // → VERIFICA SE O BOTÃO É DA TABELA (DESKTOP)
+    const row = botao.closest("tr");
+    if (row) {
+      const inputDesktop = row.querySelector(".valor-input-desktop");
+      if (inputDesktop && inputDesktop.value.trim() !== "") {
+        valorPersonalizado = inputDesktop.value.trim();
+      }
+    }
+  }
+
+  // Data/hora atual
+  const agora = new Date();
+  const dia = String(agora.getDate()).padStart(2, "0");
+  const mes = String(agora.getMonth() + 1).padStart(2, "0");
+  const ano = agora.getFullYear();
+  const hora = String(agora.getHours()).padStart(2, "0");
+  const min = String(agora.getMinutes()).padStart(2, "0");
+
+  const dataHora = `${dia}/${mes}/${ano} - ${hora}:${min}`;
+
+  let msg =
+`${icone}
+${item.veiculo}
+---------------------
+`;
+  if (valorPersonalizado !== "") {
+    msg += `*ADESÃO*
+• no ato da contratação
+💵R$ ${formatarValor(valorPersonalizado)}`;
+  }
+  msg +=
+`
+---------------------
+*MENSALIDADE*
+• após 30 dias da contratação
+💵 R$ ${formatarValor(item.mensalidade)}
+---------------------
+*FABRICANTE:* ${item.marca}
+*TIPO:* ${item.tipo}
+---------------------
+Consulta realizada no dia:
+${dataHora}`;
+
+  const link = "https://wa.me/?text=" + encodeURIComponent(msg);
+  window.open(link, "_blank");
+}
     async function buscar() {
       const campoBusca = document.getElementById("busca");
       const termoRaw = campoBusca.value || "";
@@ -552,6 +374,7 @@
       const alertaInfo = document.getElementById("alertaInfo");
       const alertaCritico = document.getElementById("alertaCritico");
       const novaBuscaBtn = document.getElementById("novaBusca");
+      const btnBuscar = document.getElementById("btnBuscar");
       const searchContainer = document.getElementById("searchContainer");
 
       divResultado.innerHTML = "";
@@ -564,13 +387,8 @@
         return;
       }
 
-      // Loader animado corrigido
-      divResultado.innerHTML = `
-        <div style="text-align:center; padding:24px;">
-          <div class="loader-spinner"></div>
-          <p style="margin-top:10px; color:#fff;">Buscando...</p>
-        </div>
-      `;
+      // show loader
+      divResultado.innerHTML = `<div style="text-align:center; padding:18px;"><div style="display:inline-block; width:36px; height:36px; border-radius:50%; border:4px solid rgba(255,255,255,0.15); border-left-color:#ffd54a; animation:spin 1s linear infinite;"></div><p style="margin-top:8px;">Buscando...</p></div>`;
 
       try {
         const resposta = await fetch(url + encodeURIComponent(termo));
@@ -578,35 +396,41 @@
 
         if (!data || data.length === 0 || data[0].erro) {
           divResultado.innerHTML = `<p class='nenhum-resultado'>${data && data[0] && data[0].erro ? data[0].erro : 'Nenhum veículo encontrado.'}</p>`;
+          // show nova busca button so user can try again
           novaBuscaBtn.style.display = "block";
           return;
         }
 
-        resultadosAtuais = data;
-
+        // show alerts and novaBusca
         alertaInfo.style.display = "block";
         alertaCritico.style.display = "block";
         novaBuscaBtn.style.display = "block";
+
+        // hide search input and buscar button (as requested)
         searchContainer.style.display = "none";
 
+        // build table (desktop)
         let tabela = `
           <table>
             <thead>
               <tr>
                 <th>VEÍCULO</th>
-                <th>MENSALIDADE</th>
-                <th>FRANQUIA</th>
-                <th>OPCIONAIS / ENVIO</th>
-                <th>ADESÃO (R$)</th>
-                <th>ENVIAR</th>
+                <th>MENSALIDADE (R$)</th>
+                <th>FRANQUIA (R$)</th>
+                <th>MARCA</th>
+                <th>TIPO</th>
+                <th>ADESÃO</th>
+                <th></th>
               </tr>
             </thead>
             <tbody>
         `;
 
+        // build cards (mobile)
         let cards = "";
 
         data.forEach((item, idx) => {
+          // ensure safe strings
           const veiculo = item.veiculo || "";
           const mensalidade = item.mensalidade || "";
           const franquia = item.franquia || "";
@@ -615,79 +439,63 @@
 
           const emoji = (tipo.toString().toLowerCase() === "carro") ? "🚗" : (tipo.toString().toLowerCase() === "moto") ? "🏍️" : "";
 
-          // LINHA DA TABELA (DESKTOP)
+          // table row with share icon (🟢) and hidden franquia
           tabela += `
             <tr>
-              <td>
-                <strong>${emoji} ${veiculo}</strong><br>
-                <small style="color:#ccc;">${marca} • ${tipo}</small>
+              <td>${emoji} ${veiculo}</td>
+              <td>R$ ${formatarValor(mensalidade)}</td>
+              <td><span id="fdesk-${idx}" data-real="${franquia}" data-visible="false">••••••</span>
+                  <button id="toggle-desk-${idx}" class="toggle-franquia-btn" onclick="toggleFranquia(${idx})">Mostrar</button>
               </td>
-              <td id="mens-desk-${idx}">R$ ${formatarValor(mensalidade)}</td>
-              <td>
-                <span id="fdesk-${idx}" data-real="${franquia}" data-visible="false">••••••</span>
-                <button id="toggle-desk-${idx}" class="toggle-franquia-btn" onclick="toggleFranquia(${idx})">Mostrar</button>
-              </td>
-              <td style="text-align:left; padding-left:14px;">
-                <label class="check-label" style="display:flex; margin-bottom:6px;">
-                  <input type="checkbox" id="reserva-desk-${idx}" onchange="atualizarMensalidade(${idx}, 'desk')">
-                  Carro Reserva (+R$ 20)
-                </label>
-                <label class="check-label" style="display:flex;">
-                  <input type="checkbox" id="enviar-franq-desk-${idx}" onchange="sincronizarFranquia(${idx}, 'desk')">
-                  Enviar Franquia
-                </label>
-              </td>
-              <td style="text-align:center;">
-                <input type="number" class="valor-input-desktop"
-                       placeholder="Ex: 150"
-                       style="width:85px; padding:6px; border-radius:6px; border:none;">
-              </td>
-              <td>
-                <button class="share-icon-btn" title="Compartilhar no WhatsApp"
-                  onclick="compartilharWhatsApp(${idx}, this)">
-                  <img src="https://img.icons8.com/?size=512&id=16713&format=png" width="28" alt="WhatsApp">
-                </button>
-              </td>
+              <td>${marca}</td>
+             <td>${tipo}</td>
+
+<!-- CAMPO DE VALOR NO DESKTOP -->
+<td style="text-align:center;">
+  <input type="number" class="valor-input-desktop"
+         placeholder="Valor"
+         style="width:90px; padding:4px; border-radius:6px; border:none;">
+</td>
+
+<td>
+  <button class="share-icon-btn" title="Compartilhar"
+    onclick='compartilharWhatsApp(${JSON.stringify(item).replaceAll("'", "\\'")}, this)'>
+    <img src="https://img.icons8.com/?size=512&id=16713&format=png" width="26">
+  </button>
+</td>
             </tr>
           `;
 
-          // CARD (MOBILE)
+          // mobile card
           cards += `
             <div class="card" id="card-${idx}">
               <div class="card-title">${emoji} ${veiculo}</div>
-              <p><strong>Mensalidade:</strong> <span id="mens-card-${idx}">R$ ${formatarValor(mensalidade)}</span></p>
+              <p><strong>Mensalidade:</strong> R$ ${formatarValor(mensalidade)}</p>
               <p><strong>Franquia:</strong> <span id="franquia-${idx}" data-real="${franquia}" data-visible="false">••••••</span></p>
-              <p><strong>Marca / Tipo:</strong> ${marca} • ${tipo}</p>
+              <p><strong>Marca:</strong> ${marca}</p>
+              <p><strong>Tipo:</strong> ${tipo}</p>
 
-              <div class="opcoes-box">
-                <label class="check-label">
-                  <input type="checkbox" id="reserva-card-${idx}" onchange="atualizarMensalidade(${idx}, 'card')">
-                  Incluir Carro Reserva (+ R$ 20,00)
-                </label>
-                <label class="check-label">
-                  <input type="checkbox" id="enviar-franq-card-${idx}" onchange="sincronizarFranquia(${idx}, 'card')">
-                  Enviar valor da Franquia na cotação
-                </label>
-              </div>
+<!-- CAMPO VALOR PERSONALIZADO -->
+<div class="campo-valor">
+  <label style="color:#ffd700; font-weight:bold;">Adesão::</label>
+  <input type="number" class="valor-input" placeholder="Valor adesão cobrado"
+         style="width:100%; padding:6px; border-radius:6px; border:none; margin-top:6px;">
+</div>
 
-              <div class="campo-valor">
-                <label style="color:#ffd700; font-weight:bold; font-size:0.9rem;">Adesão (opcional):</label>
-                <input type="number" class="valor-input" placeholder="Valor adesão cobrado (ex: 150)"
-                       style="width:100%; padding:8px; border-radius:6px; border:none; margin-top:5px; box-sizing:border-box;">
-              </div>
-
-              <div class="btn-row">
-                <button id="toggle-card-${idx}" class="btn-toggle" onclick="toggleFranquia(${idx})">👁️ Mostrar Franquia</button>
-                <button class="btn-whatsapp" onclick="compartilharWhatsApp(${idx}, this)">
-                  <img src="https://img.icons8.com/?size=512&id=16713&format=png" width="22" alt="WhatsApp">
-                  Enviar Cotação
-                </button>
+<div class="btn-row">
+                <button id="toggle-card-${idx}" class="btn-toggle" onclick="toggleFranquia(${idx})">👁️ Mostrar</button>
+                <button class="btn-whatsapp btn-whatsapp-mobile"
+        onclick='compartilharWhatsApp(${JSON.stringify(item).replaceAll("'", "\\'")}, this)'>
+<img src="https://img.icons8.com/?size=512&id=16713&format=png" width="26">
+</button>
               </div>
             </div>
           `;
         });
 
         tabela += `</tbody></table>`;
+
+        // render both (CSS will hide table on mobile and show cards)
         divResultado.innerHTML = tabela + cards;
 
       } catch (erro) {
@@ -703,11 +511,19 @@
       document.getElementById("resultado").innerHTML = "";
       document.getElementById("alertaInfo").style.display = "none";
       document.getElementById("alertaCritico").style.display = "none";
+      // re-show search
       document.getElementById("searchContainer").style.display = "flex";
       novaBtn.style.display = "none";
       campoBusca.value = "";
       campoBusca.focus();
     }
+
+    // small spinner css injection for loader animation
+    (function addSpinnerKeyframes(){
+      const style = document.createElement('style');
+      style.textContent = `@keyframes spin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}`;
+      document.head.appendChild(style);
+    })();
   </script>
 </body>
 </html>
