@@ -363,7 +363,7 @@
       z-index: 1;
     }
 
-    /* Cabeçalho elegante com logomarca destacada e Emissão/Validade alinhados */
+    /* Cabeçalho elegante com logomarca destacada, título centralizado e Emissão/Validade alinhados */
     .pdf-header-table {
       width: 100%;
       table-layout: fixed;
@@ -373,20 +373,27 @@
     }
 
     .pdf-header-table td {
-      background: rgba(255, 255, 255, 0.92) !important;
+      background: rgba(255, 255, 255, 0.94) !important;
       border: none !important;
       padding: 0 0 10px 0 !important;
       vertical-align: middle;
-      text-align: left !important;
     }
 
-    .pdf-header-table td.pdf-brand-cell {
-      width: 69%;
-      padding-right: 10px !important;
+    .pdf-header-table td.pdf-logo-cell {
+      width: 104px;
+      text-align: left !important;
+      vertical-align: middle;
+    }
+
+    .pdf-header-table td.pdf-title-cell {
+      width: auto;
+      text-align: center !important;
+      vertical-align: middle;
+      padding: 0 10px 10px 10px !important;
     }
 
     .pdf-header-table td.pdf-meta-cell {
-      width: 31%;
+      width: 178px;
       text-align: right !important;
       vertical-align: middle;
     }
@@ -409,18 +416,6 @@
       color: #0f172a;
     }
 
-    .pdf-brand-wrap {
-      display: table;
-      width: 100%;
-    }
-
-    .pdf-logo-col {
-      display: table-cell;
-      vertical-align: middle;
-      width: 92px;
-      padding-right: 12px;
-    }
-
     .pdf-logo-frame {
       background: #ffffff;
       border: 1px solid #e2e8f0;
@@ -428,35 +423,34 @@
       padding: 5px 7px;
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
       text-align: center;
+      display: inline-block;
     }
 
     .pdf-logo-frame img {
-      max-height: 54px;
-      max-width: 76px;
+      max-height: 56px;
+      max-width: 84px;
       width: auto;
       display: inline-block;
     }
 
-    .pdf-title-col {
-      display: table-cell;
-      vertical-align: middle;
-    }
-
     .pdf-titulo {
       margin: 0;
-      font-size: 16.5px;
-      font-weight: 800;
-      color: #0f172a;
-      letter-spacing: 0.25px;
-      line-height: 1.18;
+      font-family: "Arial Black", "Impact", "Segoe UI", sans-serif;
+      font-size: 17.5px;
+      font-weight: 900;
+      font-style: italic;
+      text-transform: uppercase;
+      color: #991b1b;
+      letter-spacing: 0.6px;
+      line-height: 1.22;
+      text-align: center;
+      text-shadow: 0 1px 0 rgba(15, 23, 42, 0.08);
     }
 
-    .pdf-subtitulo {
-      margin: 3px 0 0;
-      font-size: 11px;
-      font-weight: 700;
-      color: #991b1b;
-      line-height: 1.3;
+    .pdf-titulo span {
+      display: block;
+      color: #0f172a;
+      font-size: 16px;
     }
 
     /* Faixa centralizada do consultor no topo */
@@ -494,14 +488,47 @@
       margin-top: 2px;
     }
 
-    /* Títulos de seção */
+    /* Títulos de seção com background elegante */
     .pdf-secao-titulo {
+      display: block;
+      width: 100%;
+      background: linear-gradient(90deg, #991b1b 0%, #b91c1c 100%);
+      color: #ffffff;
       font-size: 10px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.7px;
-      color: #7f1d1d;
-      margin: 0 0 5px;
+      letter-spacing: 0.75px;
+      padding: 5px 10px;
+      border-radius: 5px;
+      margin: 0 0 7px;
+    }
+
+    .pdf-secao-header-bar {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      background: linear-gradient(90deg, #991b1b 0%, #b91c1c 100%);
+      border-radius: 5px;
+      margin: 0 0 7px;
+    }
+
+    .pdf-secao-header-bar td {
+      background: transparent !important;
+      border: none !important;
+      padding: 5px 10px !important;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.75px;
+      color: #ffffff !important;
+      text-align: left !important;
+      vertical-align: middle;
+    }
+
+    .pdf-secao-header-bar td.pdf-plano-badge {
+      text-align: right !important;
+      color: #fde047 !important;
+      font-weight: 800;
     }
 
     /* Bloco superior: Dados do Cliente/Veículo + Foto alinhada exatamente à altura da tabela */
@@ -665,23 +692,23 @@
     /* Coberturas da modalidade */
     .pdf-coberturas-box {
       margin: 0 0 11px;
-      padding: 9px 14px;
+      padding: 8px 10px 10px;
       background: rgba(250, 250, 250, 0.94);
       border: 1px solid #e2e8f0;
-      border-top: 3px solid #991b1b;
       border-radius: 6px;
     }
 
     .pdf-coberturas-lista {
-      margin: 4px 0 0;
-      padding-left: 17px;
-      font-size: 10.4px;
-      line-height: 1.38;
+      margin: 6px 0 0;
+      padding-left: 20px;
+      padding-right: 4px;
+      font-size: 10.5px;
+      line-height: 1.58;
       color: #1e293b;
     }
 
     .pdf-coberturas-lista li {
-      margin-bottom: 2px;
+      margin-bottom: 4px;
     }
 
     /* Rodapé discreto e limpo */
@@ -708,7 +735,7 @@
 
     /* MOBILE RESPONSIVE BEHAVIOR */
     @media (max-width: 820px) {
-      table:not(.pdf-header-table):not(.pdf-consultor-banner):not(.pdf-veiculo-grid):not(.pdf-tabela):not(.pdf-cards-table):not(.pdf-footer-table) { display: none; }
+      table:not(.pdf-header-table):not(.pdf-consultor-banner):not(.pdf-veiculo-grid):not(.pdf-tabela):not(.pdf-cards-table):not(.pdf-secao-header-bar):not(.pdf-footer-table) { display: none; }
       .card { display: block; }
       .consultor-grid { flex-direction: column; }
       .search-row { flex-direction: column; }
@@ -774,18 +801,13 @@
       <div class="pdf-content-layer">
         <table class="pdf-header-table">
           <tr>
-            <td class="pdf-brand-cell">
-              <div class="pdf-brand-wrap">
-                <div class="pdf-logo-col" id="pdf-logo-col">
-                  <div class="pdf-logo-frame">
-                    <img src="PR23.png" alt="Logo" onerror="document.getElementById('pdf-logo-col').style.display='none'" />
-                  </div>
-                </div>
-                <div class="pdf-title-col">
-                  <h2 class="pdf-titulo">PROPOSTA DE PROTEÇÃO VEICULAR</h2>
-                  <p class="pdf-subtitulo">Protercar • Plano Cobertura Total</p>
-                </div>
+            <td class="pdf-logo-cell" id="pdf-logo-col">
+              <div class="pdf-logo-frame">
+                <img src="PR23.png" alt="Logo Protercar" onerror="document.getElementById('pdf-logo-col').style.display='none'" />
               </div>
+            </td>
+            <td class="pdf-title-cell">
+              <h2 class="pdf-titulo">PROPOSTA DE<span>PROTEÇÃO VEICULAR</span></h2>
             </td>
             <td class="pdf-meta-cell">
               <div class="pdf-meta-badge">
@@ -844,7 +866,12 @@
           </tbody>
         </table>
 
-        <p class="pdf-secao-titulo">Condições Financeiras</p>
+        <table class="pdf-secao-header-bar">
+          <tr>
+            <td>Condições Financeiras</td>
+            <td class="pdf-plano-badge">Plano Cobertura Total</td>
+          </tr>
+        </table>
         <table class="pdf-cards-table" id="pdf-cards">
           <tr>
             <td class="pdf-card-cell" id="pdf-box-adesao">
@@ -865,8 +892,10 @@
           </tr>
         </table>
 
-        <p class="pdf-secao-titulo">Preferências e Adicionais Selecionados</p>
-        <ul class="pdf-lista" id="pdf-preferencias"></ul>
+        <div id="pdf-preferencias-wrapper" style="display: none;">
+          <p class="pdf-secao-titulo">Preferências e Adicionais Selecionados</p>
+          <ul class="pdf-lista" id="pdf-preferencias"></ul>
+        </div>
 
         <div class="pdf-coberturas-box">
           <p class="pdf-secao-titulo" id="pdf-coberturas-titulo">Coberturas da Modalidade</p>
@@ -1169,7 +1198,6 @@
 
       const preferencias = [];
       if (comReserva) preferencias.push("Carro Reserva incluso (+R$ 20,00 na mensalidade)");
-      if (enviarFranquia && franquiaFormatada) preferencias.push(`Franquia informada na proposta (${franquiaFormatada})`);
 
       return {
         item,
@@ -1383,17 +1411,19 @@
         boxFranquia.style.display = "none";
       }
 
+      const wrapperPref = document.getElementById("pdf-preferencias-wrapper");
       const listaPref = document.getElementById("pdf-preferencias");
       listaPref.innerHTML = "";
-      const itensPref = preferencias.length > 0
-        ? preferencias
-        : ["Plano padrão sem adicionais selecionados no momento"];
-
-      itensPref.forEach((texto) => {
-        const li = document.createElement("li");
-        li.textContent = texto;
-        listaPref.appendChild(li);
-      });
+      if (comReserva && preferencias.length > 0) {
+        wrapperPref.style.display = "block";
+        preferencias.forEach((texto) => {
+          const li = document.createElement("li");
+          li.textContent = texto;
+          listaPref.appendChild(li);
+        });
+      } else {
+        wrapperPref.style.display = "none";
+      }
 
       const coberturas = obterCoberturasPorTipo(item.tipo);
       document.getElementById("pdf-coberturas-titulo").textContent = coberturas.titulo;
