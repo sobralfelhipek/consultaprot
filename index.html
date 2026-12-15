@@ -504,7 +504,7 @@
       margin: 0 0 5px;
     }
 
-    /* Bloco superior: Dados do Cliente/Veículo + Foto opcional do veículo */
+    /* Bloco superior: Dados do Cliente/Veículo + Foto alinhada exatamente à altura da tabela */
     .pdf-veiculo-grid {
       width: 100%;
       table-layout: fixed;
@@ -516,13 +516,18 @@
       background: transparent !important;
       border: none !important;
       padding: 0 !important;
-      vertical-align: top;
+      vertical-align: middle;
       text-align: left !important;
     }
 
+    .pdf-veiculo-dados-cell {
+      width: auto;
+    }
+
     .pdf-veiculo-foto-cell {
-      width: 168px;
+      width: 176px;
       padding-left: 10px !important;
+      vertical-align: middle !important;
     }
 
     .pdf-veiculo-foto-box {
@@ -531,11 +536,15 @@
       border-radius: 7px;
       padding: 6px;
       text-align: center;
+      height: 114px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
 
     .pdf-veiculo-foto-box img {
       width: 100%;
-      height: 92px;
+      height: 82px;
       object-fit: cover;
       border-radius: 5px;
       display: block;
@@ -543,11 +552,11 @@
     }
 
     .pdf-veiculo-foto-legenda {
-      margin-top: 4px;
+      margin-top: 3px;
       font-size: 9.5px;
       font-weight: 600;
       color: #475569;
-      line-height: 1.25;
+      line-height: 1.2;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -562,12 +571,18 @@
       color: #1e293b;
     }
 
+    .pdf-tabela tr {
+      height: 28.5px;
+    }
+
     .pdf-tabela td {
       background: rgba(255, 255, 255, 0.94) !important;
       color: #1e293b !important;
       text-align: left !important;
-      padding: 6px 9px !important;
+      padding: 5px 9px !important;
       border: 1px solid #cbd5e1 !important;
+      vertical-align: middle !important;
+      line-height: 1.25;
       overflow-wrap: break-word;
       word-wrap: break-word;
     }
@@ -576,7 +591,7 @@
       background: #f1f5f9 !important;
       font-weight: 700;
       color: #334155 !important;
-      width: 21%;
+      width: 22%;
     }
 
     /* Cards de condições financeiras */
@@ -799,7 +814,7 @@
         <table class="pdf-veiculo-grid">
           <tbody>
             <tr>
-              <td>
+              <td class="pdf-veiculo-dados-cell">
                 <table class="pdf-tabela">
                   <tr>
                     <td class="pdf-label">Cliente</td>
