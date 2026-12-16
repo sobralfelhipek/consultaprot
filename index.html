@@ -599,7 +599,7 @@
       line-height: 1.2;
     }
 
-    /* Bloco superior: Dados do Cliente/Veículo + Foto com altura milimetricamente sincronizada */
+    /* Bloco superior: Dados do Cliente/Veículo em largura total */
     .pdf-veiculo-grid {
       width: 100%;
       table-layout: fixed;
@@ -616,60 +616,12 @@
     }
 
     .pdf-veiculo-dados-cell {
-      width: 422px;
-    }
-
-    .pdf-veiculo-foto-cell {
-      width: 256px;
-      padding-left: 10px !important;
-    }
-
-    .pdf-veiculo-foto-box {
-      position: relative;
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 7px;
-      padding: 4px;
-      text-align: center;
-      height: 132px;
       width: 100%;
-      box-sizing: border-box;
-      overflow: hidden;
-    }
-
-    .pdf-veiculo-foto-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      border-radius: 5px;
-      display: block;
-      background: #ffffff;
-    }
-
-    .pdf-veiculo-foto-legenda {
-      position: absolute;
-      left: 4px;
-      right: 4px;
-      bottom: 4px;
-      background: rgba(15, 23, 42, 0.84);
-      color: #ffffff;
-      padding: 3px 7px;
-      border-bottom-left-radius: 5px;
-      border-bottom-right-radius: 5px;
-      font-size: 8.8px;
-      font-weight: 600;
-      line-height: 1.2;
-      text-align: center;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      z-index: 2;
     }
 
     /* Tabela de dados do cliente e veículo */
     .pdf-tabela {
       width: 100%;
-      height: 132px;
       table-layout: fixed;
       border-collapse: collapse;
       font-size: 11.2px;
@@ -920,12 +872,7 @@
                   </tr>
                 </table>
               </td>
-              <td class="pdf-veiculo-foto-cell" id="pdf-veiculo-foto-cell">
-                <div class="pdf-veiculo-foto-box">
-                  <img id="pdf-veiculo-foto" src="" alt="Foto do veículo" crossorigin="anonymous" />
-                  <div class="pdf-veiculo-foto-legenda" id="pdf-veiculo-foto-legenda">Veículo ilustrativo</div>
-                </div>
-              </td>
+
             </tr>
           </tbody>
         </table>
@@ -1045,7 +992,8 @@
       "Colisão fora do estado: hospedagem para o titular e um acompanhante e passagem aérea para o titular e um acompanhante",
       "100% da tabela FIPE (indenização em furto, roubo, incêndio e perda total)",
       "Sem análise ao SPC e Serasa",
-      "Plano sem perfil de condutor: qualquer pessoa habilitada pode conduzir o veículo; sem habilitação, o condutor tem que ter o nome no contrato"
+      "Plano sem perfil de condutor: qualquer pessoa habilitada pode conduzir o veículo; sem habilitação, o condutor tem que ter o nome no contrato",
+      "Adicional opcional na mensalidade: carro reserva por +R$ 20,00"
     ];
 
     const COBERTURAS_MOTO = [
@@ -1663,22 +1611,6 @@
       document.getElementById("pdf-marca").textContent = item.marca || "-";
       document.getElementById("pdf-tipo").textContent = item.tipo || "-";
 
-      const fotoInfo = await buscarFotoVeiculo(item, index);
-      const elFoto = document.getElementById("pdf-veiculo-foto");
-      const elLegenda = document.getElementById("pdf-veiculo-foto-legenda");
-      if (elFoto) {
-        if (fotoInfo.src) {
-          elFoto.style.display = "block";
-          elFoto.src = fotoInfo.src;
-        } else {
-          elFoto.removeAttribute("src");
-          elFoto.style.display = "none";
-        }
-      }
-      if (elLegenda) {
-        elLegenda.textContent = fotoInfo.legenda;
-      }
-
       const boxAdesao = document.getElementById("pdf-box-adesao");
       if (temAdesao) {
         boxAdesao.style.display = "table-cell";
@@ -1741,15 +1673,6 @@
       clone.style.minWidth = "710px";
       sandbox.appendChild(clone);
       document.body.appendChild(sandbox);
-
-      const tabelaClone = clone.querySelector(".pdf-tabela");
-      const fotoBoxClone = clone.querySelector(".pdf-veiculo-foto-box");
-      if (tabelaClone && fotoBoxClone) {
-        const alturaRealTabela = Math.round(tabelaClone.getBoundingClientRect().height);
-        if (alturaRealTabela > 0) {
-          fotoBoxClone.style.height = `${alturaRealTabela}px`;
-        }
-      }
 
       const nomeVeiculoPdf = dados.veiculoExibicao || item.veiculo || "Veiculo";
       const baseNome = nomeCliente
@@ -1886,12 +1809,6 @@
                   </select>
                 </div>
                 ` : ""}
-                <div class="foto-manual-box" onpaste="colarFotoManual(${idx}, event)">
-                  <input type="file" id="foto-input-desk-${idx}" accept="image/*" style="display:none;" onchange="selecionarFotoManual(${idx}, this)">
-                  <button type="button" class="btn-foto-manual" title="Anexar ou colar (Ctrl+V) foto do veículo" onclick="abrirSeletorFoto(${idx}, 'desk')">📷 Foto</button>
-                  <button type="button" id="foto-limpar-desk-${idx}" class="btn-foto-limpar" style="display:none;" onclick="limparFotoManual(${idx})">✕</button>
-                  <span id="foto-status-desk-${idx}" class="foto-manual-status"></span>
-                </div>
               </td>
               <td id="mens-desk-${idx}">R$ ${formatarValor(mensalidade)}</td>
               <td>
@@ -1951,12 +1868,6 @@
                 </select>
               </div>
               ` : ""}
-              <div class="foto-manual-box" style="margin:10px 0;" onpaste="colarFotoManual(${idx}, event)">
-                <input type="file" id="foto-input-card-${idx}" accept="image/*" style="display:none;" onchange="selecionarFotoManual(${idx}, this)">
-                <button type="button" class="btn-foto-manual" onclick="abrirSeletorFoto(${idx}, 'card')">📷 Anexar / Colar Foto</button>
-                <button type="button" id="foto-limpar-card-${idx}" class="btn-foto-limpar" style="display:none;" onclick="limparFotoManual(${idx})">✕ Remover</button>
-                <span id="foto-status-card-${idx}" class="foto-manual-status"></span>
-              </div>
 
               <div style="margin:10px 0; padding:8px; background:rgba(255,255,255,0.06); border-radius:8px;">
                 <label class="check-opcao">
