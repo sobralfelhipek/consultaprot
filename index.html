@@ -272,6 +272,31 @@
       color: #a7f3d0;
     }
 
+    .ano-escolha-box {
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .ano-escolha-label {
+      font-size: 0.75rem;
+      color: #ffd700;
+      font-weight: 600;
+    }
+
+    .ano-escolha-select {
+      padding: 4px 7px;
+      border-radius: 6px;
+      border: none;
+      font-size: 0.8rem;
+      background: #ffffff;
+      color: #1e293b;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
     .toggle-franquia-btn {
       background: transparent;
       border: 1px solid rgba(255,255,255,0.2);
@@ -583,10 +608,10 @@
     .pdf-veiculo-foto-box img {
       width: 100%;
       height: 98px;
-      object-fit: cover;
+      object-fit: contain;
       border-radius: 5px;
       display: block;
-      background: #e2e8f0;
+      background: #ffffff;
     }
 
     .pdf-veiculo-foto-legenda {
@@ -812,7 +837,7 @@
             <td class="pdf-meta-cell">
               <div class="pdf-meta-badge">
                 <div><strong>Emissão:</strong> <span id="pdf-datahora">-</span></div>
-                <div><strong>Validade:</strong> 3 dias úteis</div>
+                <div><strong>Validade:</strong> 3 dias</div>
               </div>
             </td>
           </tr>
@@ -825,9 +850,7 @@
               <div class="pdf-consultor-banner-main" id="pdf-consultor-topo">
                 Consultor de Vendas
               </div>
-              <div class="pdf-consultor-banner-sub">
-                Atendimento personalizado para contratação • Proteção Veicular Protercar
-              </div>
+
             </td>
           </tr>
         </table>
@@ -1021,9 +1044,67 @@
 
     const fotosManuais = {};
 
+    function extrairAnosCandidatos(texto, anoExtra = "") {
+      const encontrados = [];
+      const adicionar = (val) => {
+        const limpo = (val || "").toString().trim();
+        if (/^(19\d{2}|20\d{2})$/.test(limpo) && !encontrados.includes(limpo)) {
+          encontrados.push(limpo);
+        }
+      };
+
+      const matches = (texto || "").match(/\b(19\d{2}|20\d{2})\b/g) || [];
+      matches.forEach(adicionar);
+
+      const extraMatches = (anoExtra || "").toString().match(/\b(19\d{2}|20\d{2})\b/g) || [];
+      extraMatches.forEach(adicionar);
+
+      return encontrados;
+    }
+
     function extrairAnoVeiculo(texto) {
-      const match = (texto || "").match(/\b(19\d{2}|20\d{2})\b/);
-      return match ? match[1] : "";
+      const anos = extrairAnosCandidatos(texto);
+      return anos.length > 0 ? anos[0] : "";
+    }
+
+    function obterAnoEscolhido(index, item) {
+      const selDesk = document.getElementById(`ano-desk-${index}`);
+      const selCard = document.getElementById(`ano-card-${index}`);
+      const escolhido = (
+        (selDesk && selDesk.value) ||
+        (selCard && selCard.value) ||
+        ""
+      ).trim();
+
+      if (escolhido) return escolhido;
+      return extrairAnoVeiculo(item && item.veiculo) || extrairAnoVeiculo(item && item.ano) || "";
+    }
+
+    function montarVeiculoComAnoEscolhido(item, anoEscolhido) {
+      const veiculoOriginal = (item && item.veiculo ? item.veiculo : "").trim();
+      if (!anoEscolhido) return veiculoOriginal;
+
+      const temIntervaloOuAnos = /\b(19\d{2}|20\d{2})(\s*\/\s*(19\d{2}|20\d{2}))+\b/.test(veiculoOriginal);
+      if (temIntervaloOuAnos) {
+        return veiculoOriginal.replace(/\b(19\d{2}|20\d{2})(\s*\/\s*(19\d{2}|20\d{2}))+\b/g, anoEscolhido);
+      }
+
+      if (veiculoOriginal.includes(anoEscolhido)) {
+        return veiculoOriginal;
+      }
+
+      const semAnoSolto = veiculoOriginal.replace(/\b(19\d{2}|20\d{2})\b/g, "").replace(/\s{2,}/g, " ").trim();
+      return semAnoSolto ? `${semAnoSolto} ${anoEscolhido}` : anoEscolhido;
+    }
+
+    function sincronizarAnoEscolhido(index, origem) {
+      const selDesk = document.getElementById(`ano-desk-${index}`);
+      const selCard = document.getElementById(`ano-card-${index}`);
+      if (origem === "desk" && selDesk && selCard) {
+        selCard.value = selDesk.value;
+      } else if (origem === "card" && selCard && selDesk) {
+        selDesk.value = selCard.value;
+      }
     }
 
     function lerArquivoComoDataURL(file) {
@@ -1128,16 +1209,56 @@
       });
     }
 
+    const TERMOS_EXCLUIDOS_FOTO = [
+      "logo", "icon", "flag", "badge", "emblem", "sticker", "diagram", "schema",
+      "bumper", "parachoque", "para-choque", "fender", "grille", "grade",
+      "headlight", "taillight", "farol", "lanterna", "mirror", "retrovisor",
+      "wheel", "rim", "tire", "tyre", "roda", "pneu", "calota",
+      "interior", "dashboard", "cockpit", "cabin", "painel", "volante", "steering",
+      "seat", "banco", "trunk", "boot", "porta-malas", "console",
+      "engine", "motor", "exhaust", "escapamento", "suspension", "brake",
+      "detail", "detalhe", "closeup", "close-up", "part", "peca", "peça", "damage", "crash"
+    ];
+
+    function ehTituloFotoVeiculoInteiro(titulo) {
+      const t = (titulo || "").toLowerCase();
+      if (!t || t.endsWith(".svg") || t.endsWith(".pdf") || t.endsWith(".tif") || t.endsWith(".tiff")) {
+        return false;
+      }
+      return !TERMOS_EXCLUIDOS_FOTO.some((termo) => t.includes(termo));
+    }
+
+    function pontuarCandidatoFoto(page, info) {
+      const t = (page.title || "").toLowerCase();
+      let score = 0;
+
+      // Prefere vistas externas clássicas do veículo inteiro
+      if (/(front|side|rear|quarter|3\/4|exterior|profile|view|vista|lateral|frente)/.test(t)) {
+        score += 3;
+      }
+      // Prefere proporção horizontal (paisagem) típica de veículo inteiro
+      if (info && info.width && info.height) {
+        const ratio = info.width / info.height;
+        if (ratio >= 1.25 && ratio <= 2.1) {
+          score += 4;
+        } else if (ratio < 1.0) {
+          score -= 3;
+        }
+      }
+      return score;
+    }
+
     async function buscarFotoWikimediaPorConsulta(consulta) {
       if (!consulta) return "";
       try {
         const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 3000);
+        const timer = setTimeout(() => controller.abort(), 3500);
+        const queryFiltrada = `${consulta} -bumper -interior -dashboard -engine -wheel -logo -emblem -detail`;
         const endpoint =
           "https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*" +
-          "&generator=search&gsrnamespace=6&gsrlimit=6&gsrsearch=" +
-          encodeURIComponent(consulta) +
-          "&prop=imageinfo&iiprop=url|mime&iiurlwidth=480";
+          "&generator=search&gsrnamespace=6&gsrlimit=12&gsrsearch=" +
+          encodeURIComponent(queryFiltrada) +
+          "&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=520";
 
         const resp = await fetch(endpoint, { signal: controller.signal });
         clearTimeout(timer);
@@ -1146,18 +1267,21 @@
         const data = await resp.json();
         const pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
 
-        for (const page of pages) {
-          const titulo = (page.title || "").toLowerCase();
-          if (titulo.endsWith(".svg") || titulo.includes("logo") || titulo.includes("icon") || titulo.includes("flag")) {
-            continue;
-          }
-          const info = page.imageinfo && page.imageinfo[0];
-          if (!info) continue;
-          const mime = (info.mime || "").toLowerCase();
-          if (mime.includes("svg")) continue;
-          const candidateUrl = info.thumburl || info.url || "";
-          if (!candidateUrl) continue;
+        const candidatos = pages
+          .filter((page) => {
+            if (!ehTituloFotoVeiculoInteiro(page.title)) return false;
+            const info = page.imageinfo && page.imageinfo[0];
+            if (!info) return false;
+            const mime = (info.mime || "").toLowerCase();
+            if (mime.includes("svg")) return false;
+            if (info.width && info.height && info.width < info.height * 0.95) return false;
+            return Boolean(info.thumburl || info.url);
+          })
+          .sort((a, b) => pontuarCandidatoFoto(b, b.imageinfo[0]) - pontuarCandidatoFoto(a, a.imageinfo[0]));
 
+        for (const page of candidatos) {
+          const info = page.imageinfo[0];
+          const candidateUrl = info.thumburl || info.url || "";
           const base64 = await imagemUrlParaBase64(candidateUrl);
           if (base64) return base64;
         }
@@ -1175,7 +1299,7 @@
         };
       }
 
-      const anoExtraido = extrairAnoVeiculo(item.veiculo) || extrairAnoVeiculo(item.ano) || "";
+      const anoExtraido = (index !== null ? obterAnoEscolhido(index, item) : "") || extrairAnoVeiculo(item.veiculo) || extrairAnoVeiculo(item.ano) || "";
       const modeloBase = (item.veiculo || "")
         .replace(/\b(19|20)\d{2}(\/(19|20)\d{2})?\b/g, "")
         .replace(/\b(1\.0|1\.3|1\.4|1\.5|1\.6|1\.8|2\.0|16v|8v|flex|aut\.?|mec\.?|cd|cvt|tsi|tdi)\b/gi, "")
@@ -1306,8 +1430,13 @@
       const preferencias = [];
       if (comReserva) preferencias.push("Carro Reserva incluso (+R$ 20,00 na mensalidade)");
 
+      const anoEscolhido = obterAnoEscolhido(index, item);
+      const veiculoExibicao = montarVeiculoComAnoEscolhido(item, anoEscolhido);
+
       return {
         item,
+        anoEscolhido,
+        veiculoExibicao,
         icone,
         nomeCliente,
         consultor: obterDadosConsultor(),
@@ -1410,7 +1539,8 @@
         franquiaFormatada
       } = dados;
 
-      let msg = `${icone}\n${item.veiculo}`;
+      const veiculoCotacao = dados.veiculoExibicao || item.veiculo;
+      let msg = `${icone}\n${veiculoCotacao}`;
       if (nomeCliente) {
         msg += `\n*CLIENTE:* ${nomeCliente}`;
       }
@@ -1483,7 +1613,7 @@
 
       document.getElementById("pdf-datahora").textContent = dataHora;
       document.getElementById("pdf-cliente").textContent = nomeCliente || "Não informado";
-      document.getElementById("pdf-veiculo").textContent = item.veiculo || "-";
+      document.getElementById("pdf-veiculo").textContent = dados.veiculoExibicao || item.veiculo || "-";
       document.getElementById("pdf-marca").textContent = item.marca || "-";
       document.getElementById("pdf-tipo").textContent = item.tipo || "-";
 
@@ -1566,9 +1696,10 @@
       sandbox.appendChild(clone);
       document.body.appendChild(sandbox);
 
+      const nomeVeiculoPdf = dados.veiculoExibicao || item.veiculo || "Veiculo";
       const baseNome = nomeCliente
-        ? `${item.veiculo || "Veiculo"}_${nomeCliente}`
-        : (item.veiculo || "Veiculo");
+        ? `${nomeVeiculoPdf}_${nomeCliente}`
+        : nomeVeiculoPdf;
 
       const nomeLimpo = baseNome
         .normalize("NFD")
@@ -1673,6 +1804,7 @@
 
         data.forEach((item, idx) => {
           const veiculo = item.veiculo || "";
+          const anosCandidatos = extrairAnosCandidatos(veiculo, item.ano || "");
           const mensalidade = item.mensalidade || "";
           const franquia = item.franquia || "";
           const marca = item.marca || "";
@@ -1691,6 +1823,14 @@
                          oninput="sincronizarCliente(${idx}, 'desk')"
                          style="width:165px; max-width:100%; padding:6px 8px; border-radius:6px; border:none; box-sizing:border-box;">
                 </div>
+                ${anosCandidatos.length > 0 ? `
+                <div class="ano-escolha-box">
+                  <label for="ano-desk-${idx}" class="ano-escolha-label">Ano na cotação:</label>
+                  <select id="ano-desk-${idx}" class="ano-escolha-select" onchange="sincronizarAnoEscolhido(${idx}, 'desk')">
+                    ${anosCandidatos.map((anoOpt) => `<option value="${anoOpt}">${anoOpt}</option>`).join("")}
+                  </select>
+                </div>
+                ` : ""}
                 <div class="foto-manual-box" onpaste="colarFotoManual(${idx}, event)">
                   <input type="file" id="foto-input-desk-${idx}" accept="image/*" style="display:none;" onchange="selecionarFotoManual(${idx}, this)">
                   <button type="button" class="btn-foto-manual" title="Anexar ou colar (Ctrl+V) foto do veículo" onclick="abrirSeletorFoto(${idx}, 'desk')">📷 Foto</button>
@@ -1748,6 +1888,14 @@
                        style="width:100%; padding:6px 8px; border-radius:6px; border:none; margin-top:6px; box-sizing:border-box;">
               </div>
 
+              ${anosCandidatos.length > 0 ? `
+              <div class="ano-escolha-box" style="margin:10px 0;">
+                <label for="ano-card-${idx}" class="ano-escolha-label">Ano do veículo na cotação:</label>
+                <select id="ano-card-${idx}" class="ano-escolha-select" onchange="sincronizarAnoEscolhido(${idx}, 'card')">
+                  ${anosCandidatos.map((anoOpt) => `<option value="${anoOpt}">${anoOpt}</option>`).join("")}
+                </select>
+              </div>
+              ` : ""}
               <div class="foto-manual-box" style="margin:10px 0;" onpaste="colarFotoManual(${idx}, event)">
                 <input type="file" id="foto-input-card-${idx}" accept="image/*" style="display:none;" onchange="selecionarFotoManual(${idx}, this)">
                 <button type="button" class="btn-foto-manual" onclick="abrirSeletorFoto(${idx}, 'card')">📷 Anexar / Colar Foto</button>
