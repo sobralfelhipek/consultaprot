@@ -100,7 +100,7 @@
       background: rgba(0, 0, 0, 0.35);
       border: 1px solid rgba(255, 215, 0, 0.45);
       border-radius: 10px;
-      padding: 14px 16px;
+      padding: 8px 16px 12px 16px;
       margin-bottom: 18px;
     }
 
@@ -424,7 +424,7 @@
     }
 
     .pdf-header-table td.pdf-logo-cell {
-      width: 104px;
+      width: 96px;
       text-align: left !important;
       vertical-align: middle;
     }
@@ -433,11 +433,11 @@
       width: auto;
       text-align: center !important;
       vertical-align: middle;
-      padding: 0 10px 10px 10px !important;
+      padding: 0 6px 8px 6px !important;
     }
 
     .pdf-header-table td.pdf-meta-cell {
-      width: 178px;
+      width: 168px;
       text-align: right !important;
       vertical-align: middle;
     }
@@ -477,14 +477,16 @@
       display: inline-block;
     }
 
-    .pdf-proposta-img {
-      max-height: 110px;
-      max-width: 100%;
-      width: auto;
-      height: auto;
+    .pdf-proposta-titulo {
+      font-size: 18px;
+      font-weight: 900;
+      color: #991b1b;
+      letter-spacing: 0.6px;
+      line-height: 1.15;
+      text-transform: uppercase;
+      white-space: nowrap;
       display: inline-block;
       vertical-align: middle;
-      object-fit: contain;
     }
 
     /* Faixa centralizada do consultor no topo */
@@ -534,7 +536,7 @@
       letter-spacing: 0.75px;
       padding: 5px 10px;
       border-radius: 5px;
-      margin: 0 0 7px;
+      margin: 0 0 3px;
     }
 
     .pdf-secao-header-bar {
@@ -604,7 +606,8 @@
       width: 100%;
       table-layout: fixed;
       border-collapse: collapse;
-      margin-bottom: 12px;
+      margin-top: 0;
+      margin-bottom: 10px;
     }
 
     .pdf-veiculo-grid > tbody > tr > td {
@@ -825,7 +828,7 @@
               </div>
             </td>
             <td class="pdf-title-cell">
-              <img src="proposta_linha.jpg" alt="Proposta de Proteção Veicular" class="pdf-proposta-img" />
+              <div class="pdf-proposta-titulo">PROPOSTA DE PROTEÇÃO VEICULAR</div>
             </td>
             <td class="pdf-meta-cell">
               <div class="pdf-meta-badge">
@@ -1699,7 +1702,7 @@
 
       html2pdf()
         .set({
-          margin: [8, 8, 8, 8],
+          margin: [4, 8, 6, 8],
           filename: nomeArquivo,
           image: { type: "jpeg", quality: 0.98 },
           html2canvas: {
