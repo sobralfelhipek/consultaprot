@@ -559,13 +559,47 @@
       vertical-align: middle;
     }
 
-    .pdf-secao-header-bar td.pdf-plano-badge {
-      text-align: right !important;
-      color: #fde047 !important;
-      font-weight: 800;
+    .pdf-plano-destaque-banner {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      background: linear-gradient(90deg, #7f1d1d 0%, #991b1b 50%, #7f1d1d 100%);
+      border: 1.5px solid #facc15;
+      border-radius: 6px;
+      margin: 0 0 8px 0;
+      box-shadow: 0 2px 5px rgba(153, 27, 27, 0.18);
     }
 
-    /* Bloco superior: Dados do Cliente/Veículo + Foto ampliada e perfeitamente alinhada */
+    .pdf-plano-destaque-banner td {
+      background: transparent !important;
+      border: none !important;
+      padding: 6px 12px !important;
+      text-align: center !important;
+      vertical-align: middle;
+    }
+
+    .pdf-plano-destaque-label {
+      font-size: 8.8px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #fef08a;
+      display: block;
+      line-height: 1.1;
+    }
+
+    .pdf-plano-destaque-nome {
+      font-size: 13px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: #ffffff;
+      display: block;
+      margin-top: 2px;
+      line-height: 1.2;
+    }
+
+    /* Bloco superior: Dados do Cliente/Veículo + Foto com altura exata igual à tabela */
     .pdf-veiculo-grid {
       width: 100%;
       table-layout: fixed;
@@ -573,41 +607,44 @@
       margin-bottom: 12px;
     }
 
+    .pdf-veiculo-grid > tbody > tr {
+      height: 124px;
+    }
+
     .pdf-veiculo-grid > tbody > tr > td {
       background: transparent !important;
       border: none !important;
       padding: 0 !important;
-      vertical-align: stretch !important;
+      vertical-align: top !important;
       text-align: left !important;
-      height: 128px;
+      height: 124px;
     }
 
     .pdf-veiculo-dados-cell {
-      width: 418px;
+      width: 422px;
     }
 
     .pdf-veiculo-foto-cell {
-      width: 260px;
+      width: 256px;
       padding-left: 10px !important;
     }
 
     .pdf-veiculo-foto-box {
-      background: #f8fafc;
+      position: relative;
+      background: #ffffff;
       border: 1px solid #cbd5e1;
       border-radius: 7px;
-      padding: 6px;
+      padding: 4px;
       text-align: center;
-      height: 128px;
+      height: 124px;
       width: 100%;
       box-sizing: border-box;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      overflow: hidden;
     }
 
     .pdf-veiculo-foto-box img {
       width: 100%;
-      height: 98px;
+      height: 100%;
       object-fit: contain;
       border-radius: 5px;
       display: block;
@@ -615,20 +652,29 @@
     }
 
     .pdf-veiculo-foto-legenda {
-      margin-top: 3px;
-      font-size: 9.5px;
+      position: absolute;
+      left: 4px;
+      right: 4px;
+      bottom: 4px;
+      background: rgba(15, 23, 42, 0.82);
+      color: #ffffff;
+      padding: 3px 7px;
+      border-bottom-left-radius: 5px;
+      border-bottom-right-radius: 5px;
+      font-size: 8.8px;
       font-weight: 600;
-      color: #475569;
       line-height: 1.2;
+      text-align: center;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      z-index: 2;
     }
 
     /* Tabela de dados do cliente e veículo */
     .pdf-tabela {
       width: 100%;
-      height: 128px;
+      height: 124px;
       table-layout: fixed;
       border-collapse: collapse;
       font-size: 11.2px;
@@ -636,7 +682,7 @@
     }
 
     .pdf-tabela tr {
-      height: 32px;
+      height: 31px;
     }
 
     .pdf-tabela td {
@@ -889,12 +935,16 @@
           </tbody>
         </table>
 
-        <table class="pdf-secao-header-bar">
+        <table class="pdf-plano-destaque-banner">
           <tr>
-            <td>Condições Financeiras</td>
-            <td class="pdf-plano-badge">Plano Cobertura Total</td>
+            <td>
+              <span class="pdf-plano-destaque-label">Modalidade Selecionada</span>
+              <span class="pdf-plano-destaque-nome">PLANO COBERTURA TOTAL</span>
+            </td>
           </tr>
         </table>
+
+        <p class="pdf-secao-titulo">Condições Financeiras</p>
         <table class="pdf-cards-table" id="pdf-cards">
           <tr>
             <td class="pdf-card-cell" id="pdf-box-adesao">
