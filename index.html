@@ -599,16 +599,12 @@
       line-height: 1.2;
     }
 
-    /* Bloco superior: Dados do Cliente/Veículo + Foto com altura exata igual à tabela */
+    /* Bloco superior: Dados do Cliente/Veículo + Foto com altura e topo exatamente iguais */
     .pdf-veiculo-grid {
       width: 100%;
       table-layout: fixed;
       border-collapse: collapse;
       margin-bottom: 12px;
-    }
-
-    .pdf-veiculo-grid > tbody > tr {
-      height: 124px;
     }
 
     .pdf-veiculo-grid > tbody > tr > td {
@@ -617,7 +613,6 @@
       padding: 0 !important;
       vertical-align: top !important;
       text-align: left !important;
-      height: 124px;
     }
 
     .pdf-veiculo-dados-cell {
@@ -636,7 +631,7 @@
       border-radius: 7px;
       padding: 4px;
       text-align: center;
-      height: 124px;
+      height: 128px;
       width: 100%;
       box-sizing: border-box;
       overflow: hidden;
@@ -674,7 +669,7 @@
     /* Tabela de dados do cliente e veículo */
     .pdf-tabela {
       width: 100%;
-      height: 124px;
+      height: 128px;
       table-layout: fixed;
       border-collapse: collapse;
       font-size: 11.2px;
@@ -682,14 +677,14 @@
     }
 
     .pdf-tabela tr {
-      height: 31px;
+      height: 32px;
     }
 
     .pdf-tabela td {
       background: rgba(255, 255, 255, 0.94) !important;
       color: #1e293b !important;
       text-align: left !important;
-      padding: 5px 9px !important;
+      padding: 6px 9px !important;
       border: 1px solid #cbd5e1 !important;
       vertical-align: middle !important;
       line-height: 1.25;
@@ -883,7 +878,7 @@
             <td class="pdf-meta-cell">
               <div class="pdf-meta-badge">
                 <div><strong>Emissão:</strong> <span id="pdf-datahora">-</span></div>
-                <div><strong>Validade:</strong> 3 dias</div>
+                <div><strong>Validade:</strong> <span id="pdf-validade">3 dias</span></div>
               </div>
             </td>
           </tr>
@@ -1662,6 +1657,8 @@
       }
 
       document.getElementById("pdf-datahora").textContent = dataHora;
+      const elValidade = document.getElementById("pdf-validade");
+      if (elValidade) elValidade.textContent = "3 dias";
       document.getElementById("pdf-cliente").textContent = nomeCliente || "Não informado";
       document.getElementById("pdf-veiculo").textContent = dados.veiculoExibicao || item.veiculo || "-";
       document.getElementById("pdf-marca").textContent = item.marca || "-";
