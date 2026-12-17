@@ -138,6 +138,111 @@
       box-sizing: border-box;
     }
 
+    /* ======= PAINEL SUSPENSO DO CATÁLOGO DE VEÍCULOS ======= */
+    .busca-input-wrap {
+      position: relative;
+      flex: 1;
+      z-index: 50;
+    }
+
+    .busca-input-wrap input#busca {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: none;
+      font-size: 1rem;
+      box-sizing: border-box;
+    }
+
+    .catalogo-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      max-height: 290px;
+      overflow-y: auto;
+      background: #141820;
+      border: 1px solid rgba(255, 215, 0, 0.55);
+      border-radius: 10px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      z-index: 999;
+      color: #ffffff;
+    }
+
+    .catalogo-dropdown.aberto {
+      display: block;
+    }
+
+    .catalogo-dropdown-topo {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 0.76rem;
+      color: #ffd700;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    .catalogo-atualizar-btn {
+      background: rgba(255, 215, 0, 0.16);
+      color: #ffd700;
+      border: 1px solid rgba(255, 215, 0, 0.4);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .catalogo-atualizar-btn:hover {
+      background: rgba(255, 215, 0, 0.28);
+      transform: none;
+    }
+
+    .catalogo-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      transition: background 0.12s ease;
+    }
+
+    .catalogo-item:last-child {
+      border-bottom: none;
+    }
+
+    .catalogo-item:hover,
+    .catalogo-item.ativo {
+      background: rgba(255, 42, 42, 0.28);
+    }
+
+    .catalogo-item-nome {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .catalogo-item-meta {
+      font-size: 0.76rem;
+      color: #ffd700;
+      white-space: nowrap;
+    }
+
+    .catalogo-vazio {
+      padding: 14px 12px;
+      text-align: center;
+      font-size: 0.86rem;
+      color: #cbd5e1;
+    }
+
     .search-row {
       display: flex;
       gap: 12px;
@@ -802,8 +907,22 @@
     </div>
 
     <div class="search-row" id="searchContainer">
-      <input type="text" id="busca" placeholder="Veículo Ano (ex: Argo 2010 ou Biz 2018)" onkeydown="if(event.key==='Enter'){buscar();}" />
-      <button type="button" id="btnBuscar" onclick="buscar()">Buscar</button>
+      <div class="busca-input-wrap" id="buscaWrap">
+        <input type="text" id="busca" autocomplete="off"
+               placeholder="Clique para escolher ou digite Veículo / Ano (ex: Argo 2010 ou Biz 2018)"
+               onfocus="abrirCatalogoDropdown()"
+               onclick="abrirCatalogoDropdown()"
+               oninput="filtrarCatalogoDropdown()"
+               onkeydown="tratarTeclaBusca(event)" />
+        <div class="catalogo-dropdown" id="catalogoDropdown" role="listbox" aria-label="Lista de veículos da base">
+          <div class="catalogo-dropdown-topo">
+            <span id="catalogoContador">Carregando lista da planilha...</span>
+            <button type="button" class="catalogo-atualizar-btn" onclick="event.stopPropagation(); carregarCatalogoVeiculos(true);">↻ Atualizar lista</button>
+          </div>
+          <div id="catalogoLista"></div>
+        </div>
+      </div>
+      <button type="button" id="btnBuscar" onclick="fecharCatalogoDropdown(); buscar();">Buscar</button>
     </div>
 
     <div style="display:flex; justify-content: flex-end;">
@@ -936,7 +1055,208 @@
   </footer>
 
   <script>
-    const url = "https://script.google.com/macros/s/AKfycbx6-E2cwgXp5LQPkPihfPD_LptCLL_-HUSdgiPbcZnwa0LUYvCCzqk6DTIbnKhxyUUa/exec?busca=";
+    const url = "https://script.google.com/macros/s/AKfycbw_WxYjgGvR_dmnLIVYCsnuZNGF9lpxqN3MNNvrd7XjoZiqLql8XaNXUVG2xiH7zXbO/exec?busca=";
+
+    const CATALOGO_CACHE_KEY = "protercar_catalogo_veiculos_v1";
+    let catalogoVeiculos = [];
+    let indiceDestaqueCatalogo = -1;
+
+    function normalizarTextoBusca(str) {
+      return (str || "")
+        .toString()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+    }
+
+    function salvarCatalogoCache(lista) {
+      try {
+        localStorage.setItem(CATALOGO_CACHE_KEY, JSON.stringify({
+          salvoEm: Date.now(),
+          itens: lista
+        }));
+      } catch (e) {}
+    }
+
+    function carregarCatalogoCache() {
+      try {
+        const bruto = localStorage.getItem(CATALOGO_CACHE_KEY);
+        if (!bruto) return [];
+        const parsed = JSON.parse(bruto);
+        if (parsed && Array.isArray(parsed.itens)) {
+          return parsed.itens;
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    async function carregarCatalogoVeiculos(forcarAtualizacao = false) {
+      const contadorEl = document.getElementById("catalogoContador");
+      if (!forcarAtualizacao) {
+        const cache = carregarCatalogoCache();
+        if (cache.length > 0) {
+          catalogoVeiculos = cache;
+          renderizarCatalogoDropdown();
+        }
+      }
+
+      if (contadorEl) {
+        contadorEl.textContent = forcarAtualizacao ? "Atualizando lista..." : "Sincronizando base...";
+      }
+
+      try {
+        const baseUrl = url.split("?")[0];
+        const resp = await fetch(`${baseUrl}?listar=catalogo`, {
+          method: "GET",
+          redirect: "follow"
+        });
+        const dados = await resp.json();
+        if (Array.isArray(dados) && dados.length > 0 && !dados[0].erro) {
+          catalogoVeiculos = dados;
+          salvarCatalogoCache(dados);
+          renderizarCatalogoDropdown();
+        } else if (contadorEl && catalogoVeiculos.length === 0) {
+          contadorEl.textContent = "Lista não disponível no script";
+        }
+      } catch (e) {
+        if (contadorEl && catalogoVeiculos.length === 0) {
+          contadorEl.textContent = "Sem conexão com a lista";
+        }
+      }
+    }
+
+    function obterItensFiltradosCatalogo() {
+      const campo = document.getElementById("busca");
+      const texto = normalizarTextoBusca(campo ? campo.value : "");
+      if (!texto) return catalogoVeiculos;
+      const termos = texto.split(/\s+/);
+      return catalogoVeiculos.filter((item) => {
+        const alvo = normalizarTextoBusca(`${item.veiculo || ""} ${item.marca || ""} ${item.tipo || ""}`);
+        return termos.every((t) => alvo.includes(t));
+      });
+    }
+
+    function renderizarCatalogoDropdown() {
+      const listaEl = document.getElementById("catalogoLista");
+      const contadorEl = document.getElementById("catalogoContador");
+      if (!listaEl) return;
+
+      const filtrados = obterItensFiltradosCatalogo();
+      indiceDestaqueCatalogo = -1;
+
+      if (contadorEl) {
+        contadorEl.textContent = `${filtrados.length} de ${catalogoVeiculos.length} veículos na base`;
+      }
+
+      if (filtrados.length === 0) {
+        listaEl.innerHTML = `<div class="catalogo-vazio">Nenhum veículo corresponde ao filtro. Você ainda pode clicar em <strong>Buscar</strong>.</div>`;
+        return;
+      }
+
+      const limite = filtrados.slice(0, 120);
+      listaEl.innerHTML = limite.map((item, i) => {
+        const tipoLower = (item.tipo || "").toString().toLowerCase();
+        const emoji = tipoLower.includes("carro") ? "🚗" : tipoLower.includes("moto") ? "🏍️" : "🚘";
+        const meta = [item.marca, item.tipo].filter(Boolean).join(" • ");
+        const veiculoEscapado = encodeURIComponent(item.veiculo || "");
+        return `
+          <div class="catalogo-item" data-idx="${i}" data-veiculo="${veiculoEscapado}"
+               onclick="event.stopPropagation(); selecionarItemCatalogo(decodeURIComponent(this.dataset.veiculo));">
+            <span class="catalogo-item-nome">${emoji} ${item.veiculo}</span>
+            <span class="catalogo-item-meta">${meta}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function abrirCatalogoDropdown() {
+      const dd = document.getElementById("catalogoDropdown");
+      if (!dd) return;
+      renderizarCatalogoDropdown();
+      dd.classList.add("aberto");
+      if (catalogoVeiculos.length === 0) {
+        carregarCatalogoVeiculos(false);
+      }
+    }
+
+    function fecharCatalogoDropdown() {
+      const dd = document.getElementById("catalogoDropdown");
+      if (dd) dd.classList.remove("aberto");
+      indiceDestaqueCatalogo = -1;
+    }
+
+    function filtrarCatalogoDropdown() {
+      const dd = document.getElementById("catalogoDropdown");
+      if (dd && !dd.classList.contains("aberto")) {
+        dd.classList.add("aberto");
+      }
+      renderizarCatalogoDropdown();
+    }
+
+    function selecionarItemCatalogo(veiculoTexto) {
+      const campo = document.getElementById("busca");
+      if (campo) {
+        campo.value = veiculoTexto;
+      }
+      fecharCatalogoDropdown();
+      buscar();
+    }
+
+    function tratarTeclaBusca(event) {
+      const dd = document.getElementById("catalogoDropdown");
+      const itens = dd ? Array.from(dd.querySelectorAll(".catalogo-item")) : [];
+
+      if (event.key === "ArrowDown") {
+        if (!dd || !dd.classList.contains("aberto")) {
+          abrirCatalogoDropdown();
+          return;
+        }
+        event.preventDefault();
+        if (itens.length > 0) {
+          indiceDestaqueCatalogo = (indiceDestaqueCatalogo + 1) % itens.length;
+          atualizarDestaqueCatalogo(itens);
+        }
+      } else if (event.key === "ArrowUp") {
+        if (dd && dd.classList.contains("aberto") && itens.length > 0) {
+          event.preventDefault();
+          indiceDestaqueCatalogo = (indiceDestaqueCatalogo - 1 + itens.length) % itens.length;
+          atualizarDestaqueCatalogo(itens);
+        }
+      } else if (event.key === "Escape") {
+        fecharCatalogoDropdown();
+      } else if (event.key === "Enter") {
+        if (dd && dd.classList.contains("aberto") && indiceDestaqueCatalogo >= 0 && itens[indiceDestaqueCatalogo]) {
+          event.preventDefault();
+          const escolhido = decodeURIComponent(itens[indiceDestaqueCatalogo].dataset.veiculo || "");
+          selecionarItemCatalogo(escolhido);
+        } else {
+          fecharCatalogoDropdown();
+          buscar();
+        }
+      }
+    }
+
+    function atualizarDestaqueCatalogo(itens) {
+      itens.forEach((el, idx) => {
+        el.classList.toggle("ativo", idx === indiceDestaqueCatalogo);
+        if (idx === indiceDestaqueCatalogo) {
+          el.scrollIntoView({ block: "nearest" });
+        }
+      });
+    }
+
+    document.addEventListener("click", (event) => {
+      const wrap = document.getElementById("buscaWrap");
+      if (wrap && !wrap.contains(event.target)) {
+        fecharCatalogoDropdown();
+      }
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+      carregarCatalogoVeiculos(false);
+    });
+
     let listaVeiculos = [];
 
     function carregarDadosConsultor() {
