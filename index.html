@@ -1055,7 +1055,7 @@
   </footer>
 
   <script>
-    const url = "https://script.google.com/macros/s/AKfycbw_WxYjgGvR_dmnLIVYCsnuZNGF9lpxqN3MNNvrd7XjoZiqLql8XaNXUVG2xiH7zXbO/exec?busca=";
+    const url = "https://script.google.com/macros/s/AKfycbx6-E2cwgXp5LQPkPihfPD_LptCLL_-HUSdgiPbcZnwa0LUYvCCzqk6DTIbnKhxyUUa/exec?busca=";
 
     const CATALOGO_CACHE_KEY = "protercar_catalogo_veiculos_v1";
     let catalogoVeiculos = [];
@@ -1158,13 +1158,11 @@
       listaEl.innerHTML = limite.map((item, i) => {
         const tipoLower = (item.tipo || "").toString().toLowerCase();
         const emoji = tipoLower.includes("carro") ? "🚗" : tipoLower.includes("moto") ? "🏍️" : "🚘";
-        const meta = [item.marca, item.tipo].filter(Boolean).join(" • ");
         const veiculoEscapado = encodeURIComponent(item.veiculo || "");
         return `
           <div class="catalogo-item" data-idx="${i}" data-veiculo="${veiculoEscapado}"
                onclick="event.stopPropagation(); selecionarItemCatalogo(decodeURIComponent(this.dataset.veiculo));">
             <span class="catalogo-item-nome">${emoji} ${item.veiculo}</span>
-            <span class="catalogo-item-meta">${meta}</span>
           </div>
         `;
       }).join("");
