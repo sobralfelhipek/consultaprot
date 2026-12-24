@@ -47,6 +47,152 @@
       animation: spin 0.9s linear infinite;
     }
 
+    /* ======= TELA DE LOGIN DE CONSULTORES ======= */
+    #loginOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(160deg, rgba(20, 4, 4, 0.94) 0%, rgba(110, 0, 0, 0.96) 100%);
+      backdrop-filter: blur(8px);
+    }
+
+    #loginOverlay.oculto {
+      display: none;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 410px;
+      background: rgba(18, 22, 30, 0.96);
+      border: 1px solid rgba(255, 215, 0, 0.55);
+      border-radius: 16px;
+      padding: 28px 24px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+      color: #ffffff;
+      box-sizing: border-box;
+    }
+
+    .login-logo-wrap {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .login-logo-wrap img {
+      max-width: 185px;
+      height: auto;
+      background: #ffffff;
+      padding: 8px 14px;
+      border-radius: 10px;
+    }
+
+    .login-titulo {
+      text-align: center;
+      color: #ffd700;
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin: 6px 0 4px;
+    }
+
+    .login-subtitulo {
+      text-align: center;
+      color: #cbd5e1;
+      font-size: 0.88rem;
+      margin: 0 0 20px;
+    }
+
+    .login-campo {
+      margin-bottom: 14px;
+    }
+
+    .login-campo label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #ffd700;
+      margin-bottom: 6px;
+    }
+
+    .login-campo input {
+      width: 100%;
+      padding: 12px 13px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: #0f131a;
+      color: #ffffff;
+      font-size: 0.98rem;
+      box-sizing: border-box;
+    }
+
+    .login-campo input:focus {
+      outline: none;
+      border-color: #ffd700;
+    }
+
+    .login-erro {
+      display: none;
+      background: rgba(220, 38, 38, 0.22);
+      border: 1px solid rgba(248, 113, 113, 0.6);
+      color: #fecaca;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .btn-login-entrar {
+      width: 100%;
+      background: linear-gradient(90deg, #dc2626 0%, #991b1b 100%);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 12px 16px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 215, 0, 0.35);
+      cursor: pointer;
+    }
+
+    .btn-login-entrar:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .sessao-barra {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid rgba(255, 215, 0, 0.35);
+      border-radius: 10px;
+      padding: 9px 14px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+      color: #ffffff;
+    }
+
+    .btn-sair-sessao {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffd700;
+      border: 1px solid rgba(255, 215, 0, 0.45);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-sair-sessao:hover {
+      background: rgba(220, 38, 38, 0.35);
+      color: #ffffff;
+    }
+
     /* ======= ESTILO GERAL ======= */
     body {
       font-family: "Segoe UI", Arial, sans-serif;
@@ -885,6 +1031,31 @@
 </head>
 
 <body>
+  <!-- TELA DE LOGIN OBRIGATÓRIA PARA CONSULTORES -->
+  <div id="loginOverlay" role="dialog" aria-modal="true" aria-labelledby="loginTitulo">
+    <form class="login-card" onsubmit="efetuarLogin(event)">
+      <div class="login-logo-wrap">
+        <img src="PR23.png" alt="Protercar" />
+      </div>
+      <h2 class="login-titulo" id="loginTitulo">Acesso do Consultor</h2>
+      <p class="login-subtitulo">Entre com seu usuário e senha fixos para consultar a base.</p>
+
+      <div class="login-campo">
+        <label for="loginUsuario">Usuário</label>
+        <input type="text" id="loginUsuario" autocomplete="username" placeholder="Ex: felhipe" required />
+      </div>
+
+      <div class="login-campo">
+        <label for="loginSenha">Senha</label>
+        <input type="password" id="loginSenha" autocomplete="current-password" placeholder="Digite sua senha" required />
+      </div>
+
+      <div class="login-erro" id="loginErro"></div>
+
+      <button type="submit" class="btn-login-entrar" id="btnLoginEntrar">Entrar no Sistema</button>
+    </form>
+  </div>
+
   <div class="watermark-pattern"></div>
 
   <header>
@@ -892,6 +1063,11 @@
   </header>
 
   <main>
+    <div class="sessao-barra" id="barraSessao">
+      <span>🔐 Consultor autenticado: <strong id="sessaoNomeConsultor" style="color:#ffd700;">-</strong></span>
+      <button type="button" class="btn-sair-sessao" onclick="sairSistema()">Sair</button>
+    </div>
+
     <h1>Consulta de Veículos</h1>
 
     <!-- DADOS DO CONSULTOR (SALVO AUTOMATICAMENTE NO NAVEGADOR) -->
@@ -1051,11 +1227,154 @@
 
   <footer>
     © Desenvolvido por <strong>Felhipe Sobral</strong><br>
-    2026 - Todos os direitos reservados ©
+    2025 - Todos os direitos reservados ©
   </footer>
 
   <script>
     const url = "https://script.google.com/macros/s/AKfycbx6-E2cwgXp5LQPkPihfPD_LptCLL_-HUSdgiPbcZnwa0LUYvCCzqk6DTIbnKhxyUUa/exec?busca=";
+
+    const AUTH_STORAGE_KEY = "protercar_sessao_consultor_v1";
+    let sessaoConsultor = null;
+
+    function obterBaseUrlApi() {
+      return url.split("?")[0];
+    }
+
+    function carregarSessaoSalva() {
+      try {
+        const bruto = localStorage.getItem(AUTH_STORAGE_KEY);
+        if (!bruto) return null;
+        const parsed = JSON.parse(bruto);
+        if (parsed && parsed.token) return parsed;
+      } catch (e) {}
+      return null;
+    }
+
+    function salvarSessao(dados) {
+      sessaoConsultor = dados;
+      try {
+        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(dados));
+      } catch (e) {}
+    }
+
+    function limparSessao() {
+      sessaoConsultor = null;
+      try {
+        localStorage.removeItem(AUTH_STORAGE_KEY);
+        localStorage.removeItem(CATALOGO_CACHE_KEY);
+      } catch (e) {}
+      catalogoVeiculos = [];
+    }
+
+    function exibirTelaLogin(mensagemErro = "") {
+      const overlay = document.getElementById("loginOverlay");
+      const erroEl = document.getElementById("loginErro");
+      if (erroEl) {
+        if (mensagemErro) {
+          erroEl.textContent = mensagemErro;
+          erroEl.style.display = "block";
+        } else {
+          erroEl.textContent = "";
+          erroEl.style.display = "none";
+        }
+      }
+      if (overlay) overlay.classList.remove("oculto");
+    }
+
+    function ocultarTelaLogin() {
+      const overlay = document.getElementById("loginOverlay");
+      if (overlay) overlay.classList.add("oculto");
+    }
+
+    function aplicarDadosConsultorAutenticado(dados) {
+      const nomeEl = document.getElementById("consultorNome");
+      const telEl = document.getElementById("consultorTelefone");
+      const sessaoNomeEl = document.getElementById("sessaoNomeConsultor");
+
+      if (dados && dados.nome && nomeEl) {
+        nomeEl.value = dados.nome;
+        nomeEl.readOnly = true;
+      }
+      if (dados && dados.telefone && telEl) {
+        telEl.value = dados.telefone;
+        telEl.readOnly = true;
+      }
+      if (sessaoNomeEl) {
+        sessaoNomeEl.textContent = (dados && (dados.nome || dados.usuario)) || "Consultor";
+      }
+      salvarDadosConsultor();
+    }
+
+    async function efetuarLogin(event) {
+      event.preventDefault();
+      const usuarioInput = document.getElementById("loginUsuario");
+      const senhaInput = document.getElementById("loginSenha");
+      const btn = document.getElementById("btnLoginEntrar");
+
+      const usuario = (usuarioInput ? usuarioInput.value : "").trim();
+      const senha = (senhaInput ? senhaInput.value : "").trim();
+
+      if (!usuario || !senha) {
+        exibirTelaLogin("Preencha usuário e senha.");
+        return;
+      }
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Validando...";
+      }
+      exibirTelaLogin("");
+
+      try {
+        const endpoint = `${obterBaseUrlApi()}?acao=login&usuario=${encodeURIComponent(usuario)}&senha=${encodeURIComponent(senha)}`;
+        const resp = await fetch(endpoint, { method: "GET", redirect: "follow" });
+        const dados = await resp.json();
+
+        if (!dados || !dados.sucesso || !dados.token) {
+          exibirTelaLogin((dados && dados.erro) || "Usuário ou senha inválidos.");
+          return;
+        }
+
+        const sessao = {
+          token: dados.token,
+          usuario: dados.usuario || usuario,
+          nome: dados.nome || usuario,
+          telefone: dados.telefone || ""
+        };
+
+        salvarSessao(sessao);
+        aplicarDadosConsultorAutenticado(sessao);
+        ocultarTelaLogin();
+        if (senhaInput) senhaInput.value = "";
+        carregarCatalogoVeiculos(true);
+      } catch (e) {
+        exibirTelaLogin("Erro ao conectar com o servidor de autenticação.");
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "Entrar no Sistema";
+        }
+      }
+    }
+
+    function sairSistema() {
+      limparSessao();
+      const nomeEl = document.getElementById("consultorNome");
+      const telEl = document.getElementById("consultorTelefone");
+      if (nomeEl) {
+        nomeEl.readOnly = false;
+        nomeEl.value = "";
+      }
+      if (telEl) {
+        telEl.readOnly = false;
+        telEl.value = "";
+      }
+      document.getElementById("resultado").innerHTML = "";
+      document.getElementById("searchContainer").style.display = "flex";
+      document.getElementById("novaBusca").style.display = "none";
+      exibirTelaLogin("");
+    }
+
 
     const CATALOGO_CACHE_KEY = "protercar_catalogo_veiculos_v1";
     let catalogoVeiculos = [];
@@ -1105,13 +1424,23 @@
         contadorEl.textContent = forcarAtualizacao ? "Atualizando lista..." : "Sincronizando base...";
       }
 
+      if (!sessaoConsultor || !sessaoConsultor.token) {
+        if (contadorEl) contadorEl.textContent = "Faça login para carregar a lista";
+        return;
+      }
+
       try {
-        const baseUrl = url.split("?")[0];
-        const resp = await fetch(`${baseUrl}?listar=catalogo`, {
+        const baseUrl = obterBaseUrlApi();
+        const resp = await fetch(`${baseUrl}?listar=catalogo&token=${encodeURIComponent(sessaoConsultor.token)}`, {
           method: "GET",
           redirect: "follow"
         });
         const dados = await resp.json();
+        if (dados && !Array.isArray(dados) && dados.naoAutorizado) {
+          limparSessao();
+          exibirTelaLogin(dados.erro || "Sessão expirada. Faça login novamente.");
+          return;
+        }
         if (Array.isArray(dados) && dados.length > 0 && !dados[0].erro) {
           catalogoVeiculos = dados;
           salvarCatalogoCache(dados);
@@ -1264,7 +1593,15 @@
     });
 
     document.addEventListener("DOMContentLoaded", () => {
-      carregarCatalogoVeiculos(false);
+      const sessaoSalva = carregarSessaoSalva();
+      if (sessaoSalva && sessaoSalva.token) {
+        sessaoConsultor = sessaoSalva;
+        aplicarDadosConsultorAutenticado(sessaoSalva);
+        ocultarTelaLogin();
+        carregarCatalogoVeiculos(false);
+      } else {
+        exibirTelaLogin("");
+      }
     });
 
     window.addEventListener("resize", () => {
@@ -2037,33 +2374,60 @@
         }
       };
 
-      html2pdf()
-        .set({
-          margin: [4, 8, 6, 8],
-          filename: nomeArquivo,
-          image: { type: "jpeg", quality: 0.98 },
-          html2canvas: {
-            scale: 2,
-            useCORS: true,
-            logging: false,
-            width: 710,
-            windowWidth: 710,
-            x: 0,
-            y: 0,
-            scrollX: 0,
-            scrollY: 0
-          },
-          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-          pagebreak: { mode: ["css", "legacy"] }
-        })
-        .from(clone)
-        .save()
-        .then(limparSandbox)
-        .catch((err) => {
-          console.error("Erro ao gerar PDF:", err);
+      const opcoesPdf = {
+        margin: [4, 8, 6, 8],
+        filename: nomeArquivo,
+        image: { type: "jpeg", quality: 0.98 },
+        html2canvas: {
+          scale: 2,
+          useCORS: true,
+          logging: false,
+          width: 710,
+          windowWidth: 710,
+          x: 0,
+          y: 0,
+          scrollX: 0,
+          scrollY: 0
+        },
+        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+        pagebreak: { mode: ["css", "legacy"] }
+      };
+
+      try {
+        const pdfBlob = await html2pdf()
+          .set(opcoesPdf)
+          .from(clone)
+          .outputPdf("blob");
+
+        const arquivoPdf = new File([pdfBlob], nomeArquivo, { type: "application/pdf" });
+
+        // No celular: compartilha SOMENTE o arquivo PDF (sem url, sem texto/legenda de link)
+        if (navigator.canShare && navigator.canShare({ files: [arquivoPdf] })) {
+          await navigator.share({
+            files: [arquivoPdf]
+          });
+        } else {
+          // No computador (ou navegador sem suporte): baixa direto o arquivo PDF
+          const urlTemp = URL.createObjectURL(pdfBlob);
+          const linkDownload = document.createElement("a");
+          linkDownload.href = urlTemp;
+          linkDownload.download = nomeArquivo;
+          document.body.appendChild(linkDownload);
+          linkDownload.click();
+          document.body.removeChild(linkDownload);
+          setTimeout(() => URL.revokeObjectURL(urlTemp), 3000);
+        }
+
+        limparSandbox();
+      } catch (err) {
+        if (err && err.name === "AbortError") {
           limparSandbox();
-          alert("Não foi possível gerar o PDF automaticamente. Verifique sua conexão e tente novamente.");
-        });
+          return;
+        }
+        console.error("Erro ao gerar PDF:", err);
+        limparSandbox();
+        alert("Não foi possível gerar o PDF automaticamente. Verifique sua conexão e tente novamente.");
+      }
     }
 
     async function buscar() {
@@ -2084,12 +2448,25 @@
 
       divResultado.innerHTML = `<div style="text-align:center; padding:18px;"><div class="loader-spinner"></div><p style="margin-top:8px;">Buscando...</p></div>`;
 
+      if (!sessaoConsultor || !sessaoConsultor.token) {
+        exibirTelaLogin("Faça login para consultar os veículos.");
+        return;
+      }
+
       try {
-        const resposta = await fetch(url + encodeURIComponent(termo), {
+        const endpointBusca = `${obterBaseUrlApi()}?busca=${encodeURIComponent(termo)}&token=${encodeURIComponent(sessaoConsultor.token)}`;
+        const resposta = await fetch(endpointBusca, {
           method: "GET",
           redirect: "follow"
         });
         const data = await resposta.json();
+
+        if (data && !Array.isArray(data) && data.naoAutorizado) {
+          limparSessao();
+          divResultado.innerHTML = "";
+          exibirTelaLogin(data.erro || "Sessão expirada. Faça login novamente.");
+          return;
+        }
 
         if (!data || data.length === 0 || data[0].erro) {
           divResultado.innerHTML = `<p class='nenhum-resultado'>${data && data[0] && data[0].erro ? data[0].erro : 'Nenhum veículo encontrado.'}</p>`;
